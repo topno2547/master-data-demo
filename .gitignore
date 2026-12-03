@@ -1,0 +1,24 @@
+# Environment and secrets
+.env*
+*.key
+*.pem
+backend/.kamal/secrets
+
+# Database
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Dependencies
+node_modules/
+.bundle/
+
+# Build and cache
+dist/
+.angular/
+coverage/
+
+# System files
+.DS_Store
+Thumbs.db

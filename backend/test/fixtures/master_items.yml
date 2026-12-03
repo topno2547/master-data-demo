@@ -1,0 +1,9 @@
+one:
+  code: BR001
+  name: Toyota
+  active: true
+
+two:
+  code: BR002
+  name: Honda
+  active: false
