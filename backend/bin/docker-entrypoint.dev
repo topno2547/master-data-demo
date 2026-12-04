@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -e
+
+echo "Starting Master Data API..."
+
+echo "Running database migrations..."
+bundle exec rails db:migrate
+
+echo "Running database seeds..."
+bundle exec rails db:seed
+
+echo "Starting Rails server..."
+exec "$@"

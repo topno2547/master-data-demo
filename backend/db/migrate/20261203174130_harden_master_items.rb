@@ -1,3 +1,4 @@
+
 class HardenMasterItems < ActiveRecord::Migration[8.1]
   def change
     change_column_null :master_items, :code, false
@@ -15,10 +16,6 @@ class HardenMasterItems < ActiveRecord::Migration[8.1]
     add_check_constraint :master_items,
       "length(trim(name)) > 0 AND length(name) <= 100",
       name: "master_items_name_length"
-
-    add_check_constraint :master_items,
-      "active IN (0, 1)",
-      name: "master_items_active_boolean"
 
     add_index :master_items,
       "LOWER(TRIM(code))",

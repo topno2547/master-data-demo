@@ -1,0 +1,32 @@
+
+FROM ruby:3.4.9-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    postgresql-client \
+    git \
+    curl \
+    libyaml-dev \
+    libvips \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV RAILS_ENV=development
+
+COPY Gemfile Gemfile.lock ./
+
+RUN gem install bundler -v 4.1.1
+
+RUN bundle install
+
+COPY . .
+
+RUN chmod +x bin/docker-entrypoint.dev
+
+EXPOSE 3001
+
+ENTRYPOINT ["/app/bin/docker-entrypoint.dev"]
+
+CMD ["bundle", "exec", "rails", "server", "-b", "0.0.0.0", "-p", "3001"]

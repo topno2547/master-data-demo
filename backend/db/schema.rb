@@ -11,16 +11,18 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
   create_table "master_items", force: :cascade do |t|
     t.string "code", null: false
     t.string "name", null: false
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "LOWER(TRIM(code))", name: "index_master_items_on_normalized_code", unique: true
-    t.check_constraint "active IN (0, 1)", name: "master_items_active_boolean"
-    t.check_constraint "code = TRIM(code) AND name = TRIM(name)", name: "master_items_trimmed_fields"
-    t.check_constraint "length(trim(code)) > 0 AND length(code) <= 20", name: "master_items_code_length"
-    t.check_constraint "length(trim(name)) > 0 AND length(name) <= 100", name: "master_items_name_length"
+    t.index "lower(TRIM(BOTH FROM code))", name: "index_master_items_on_normalized_code", unique: true
+    t.check_constraint "code::text = TRIM(BOTH FROM code) AND name::text = TRIM(BOTH FROM name)", name: "master_items_trimmed_fields"
+    t.check_constraint "length(TRIM(BOTH FROM code)) > 0 AND length(code::text) <= 20", name: "master_items_code_length"
+    t.check_constraint "length(TRIM(BOTH FROM name)) > 0 AND length(name::text) <= 100", name: "master_items_name_length"
   end
 end

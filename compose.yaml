@@ -1,0 +1,75 @@
+
+name: master-data-demo
+
+services:
+
+  # PostgreSQL Database
+  db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_USER: master_data
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: master_data_development
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U master_data -d master_data_development"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Ruby on Rails API
+  api:
+    image: master-data-demo-api:dev
+
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+
+    environment:
+      RAILS_ENV: development
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: master_data
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+
+    ports:
+      - "127.0.0.1:3001:3001"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3001/api/master_items"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Angular Web
+  web:
+    image: master-data-demo-web:dev
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+
+    environment:
+      NG_ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+    ports:
+      - "127.0.0.1:4201:4201"
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
