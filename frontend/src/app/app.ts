@@ -418,4 +418,69 @@ export class App {
 
     return `${fallback} กรุณาลองใหม่อีกครั้ง`;
   }
+  // Pagination
+protected pageSize = signal(10);
+protected currentPage = signal(1);
+
+protected totalEntries = computed(() =>
+  this.filteredItems().length
+);
+
+protected totalPages = computed(() =>
+  Math.max(
+    1,
+    Math.ceil(this.totalEntries() / this.pageSize())
+  )
+);
+
+protected activePage = computed(() =>
+  Math.min(this.currentPage(), this.totalPages())
+);
+
+protected startEntry = computed(() =>
+  this.totalEntries() === 0
+    ? 0
+    : (this.activePage() - 1) * this.pageSize() + 1
+);
+
+protected endEntry = computed(() =>
+  Math.min(
+    this.activePage() * this.pageSize(),
+    this.totalEntries()
+  )
+);
+
+protected paginatedItems = computed(() => {
+  const start = (this.activePage() - 1) * this.pageSize();
+
+  return this.filteredItems().slice(
+    start,
+    start + this.pageSize()
+  );
+});
+
+protected pageNumbers = computed(() =>
+  Array.from(
+    { length: this.totalPages() },
+    (_, i) => i + 1
+  )
+);
+
+changePageSize(size: number) {
+  this.pageSize.set(size);
+  this.currentPage.set(1);
+}
+
+goToPage(page: number) {
+  if (page >= 1 && page <= this.totalPages()) {
+    this.currentPage.set(page);
+  }
+}
+
+scrollToTop() {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
 }

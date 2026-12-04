@@ -1,42 +1,56 @@
+
 <!-- Header -->
 <header class="topbar">
   <div class="brand">
     <div class="brand-logo">M</div>
 
     <div>
-      <div class="brand-title"><span>CRUD</span>Testing</div>
+      <div class="brand-title">
+        <span>CRUD</span>Testing
+      </div>
 
-      <div class="brand-subtitle">ทดสอบ CRUD</div>
+      <div class="brand-subtitle">
+        ทดสอบ CRUD
+      </div>
     </div>
   </div>
-
-
 </header>
-
-
 
 <!-- Main -->
 <main class="page-container">
+
+  <!-- Page Heading -->
   <div class="page-heading">
     <div>
       <h1>ตั้งค่ารหัสยี่ห้อรถ</h1>
 
-      <p>จัดการรหัส ชื่อ และสถานะการใช้งานของยี่ห้อรถ</p>
+      <p>
+        จัดการรหัส ชื่อ และสถานะการใช้งานของยี่ห้อรถ
+      </p>
     </div>
 
-    <button type="button" class="btn btn-primary" (click)="openModal()">
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="openModal()"
+    >
       <span aria-hidden="true">＋</span>
       เพิ่มยี่ห้อรถ
     </button>
   </div>
 
   <!-- Data Card -->
-  <section class="data-card" aria-label="รายการยี่ห้อรถ">
-    
+  <section
+    class="data-card"
+    aria-label="รายการยี่ห้อรถ"
+  >
 
     <!-- ระบบค้นหา -->
-    <form class="search-form" (ngSubmit)="searchItems()">
-      <label for="search"> ค้นหา </label>
+    <form
+      class="search-form"
+      (ngSubmit)="searchItems()"
+    >
+      <label for="search">ค้นหา</label>
 
       <div class="search-row">
         <input
@@ -47,9 +61,18 @@
           [(ngModel)]="searchText"
         />
 
-        <button type="submit" class="btn btn-primary">ค้นหา</button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+        >
+          ค้นหา
+        </button>
 
-        <button type="button" class="btn btn-outline" (click)="clearFilter()">
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="clearFilter()"
+        >
           ล้างกรอง
         </button>
       </div>
@@ -57,130 +80,244 @@
 
     <!-- Loading -->
     @if (isLoading()) {
-    <div class="state-box" role="status">
-      <div class="spinner" aria-hidden="true"></div>
+      <div class="state-box" role="status">
+        <div
+          class="spinner"
+          aria-hidden="true"
+        ></div>
 
-      <p>กำลังโหลดข้อมูล...</p>
-    </div>
+        <p>กำลังโหลดข้อมูล...</p>
+      </div>
 
     <!-- API Error -->
     } @else if (loadError()) {
-    <div class="state-box error-state" role="alert">
-      <h3>โหลดข้อมูลไม่สำเร็จ</h3>
+      <div
+        class="state-box error-state"
+        role="alert"
+      >
+        <h3>โหลดข้อมูลไม่สำเร็จ</h3>
 
-      <p>{{ loadError() }}</p>
+        <p>{{ loadError() }}</p>
 
-      <button type="button" class="btn btn-primary" (click)="loadItems()">
-        ลองอีกครั้ง
-      </button>
-    </div>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="loadItems()"
+        >
+          ลองอีกครั้ง
+        </button>
+      </div>
+
     } @else {
-    <!-- ตารางข้อมูล -->
-    <div
-      class="table-wrapper"
-      role="region"
-      aria-label="ตารางยี่ห้อรถ"
-      tabindex="0"
-    >
-      <table>
-        <thead>
-          <tr>
-            <th scope="col" class="col-id">ID</th>
 
-            <th scope="col">รหัส</th>
+      <!-- ตารางข้อมูล -->
+      <div
+        class="table-wrapper"
+        role="region"
+        aria-label="ตารางยี่ห้อรถ"
+        tabindex="0"
+      >
+        <table>
 
-            <th scope="col">ชื่อที่แสดง</th>
+          <!-- Table Header -->
+          <thead>
+            <tr>
+              <th scope="col" class="col-id">
+                ID
+              </th>
 
-            <th scope="col" class="col-status">สถานะ</th>
+              <th scope="col">
+                รหัส
+              </th>
 
-            <th scope="col" class="col-actions">จัดการ</th>
-          </tr>
-        </thead>
+              <th scope="col">
+                ชื่อที่แสดง
+              </th>
 
-        <tbody>
-          @for (item of filteredItems(); track item.id) {
-          <tr>
-            <td class="text-center">{{ item.id }}</td>
+              <th scope="col" class="col-status">
+                สถานะ
+              </th>
 
-            <td>{{ item.code }}</td>
+              <th scope="col" class="col-actions">
+                จัดการ
+              </th>
+            </tr>
+          </thead>
 
-            <td>{{ item.name }}</td>
+          <!-- Table Body -->
+          <tbody>
 
-            <td class="text-center">
-              <span
-                class="status-pill"
-                [class.status-active]="item.active"
-                [class.status-inactive]="!item.active"
-              >
-                {{ item.active ? 'ใช้งาน' : 'ไม่ใช้งาน' }}
-              </span>
-            </td>
+            @for (item of paginatedItems(); track item.id) {
+              <tr>
 
-            <td>
-              <div class="action-group">
-                <!-- แก้ไข -->
-                <button
-                  type="button"
-                  class="icon-btn edit-btn"
-                  [attr.aria-label]="'แก้ไข ' + item.name"
-                  title="แก้ไข"
-                  (click)="editItem(item)"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
+                <!-- ID -->
+                <td class="text-center">
+                  {{ item.id }}
+                </td>
+
+                <!-- Code -->
+                <td>
+                  {{ item.code }}
+                </td>
+
+                <!-- Name -->
+                <td>
+                  {{ item.name }}
+                </td>
+
+                <!-- Status -->
+                <td class="text-center">
+                  <span
+                    class="status-pill"
+                    [class.status-active]="item.active"
+                    [class.status-inactive]="!item.active"
                   >
-                    <path d="M12 20H4V12L15 1L23 9L12 20Z" />
-                    <path d="M12 4L20 12" />
-                  </svg>
-                </button>
+                    {{ item.active ? 'ใช้งาน' : 'ไม่ใช้งาน' }}
+                  </span>
+                </td>
 
-                <!-- ลบ -->
-                <button
-                  type="button"
-                  class="icon-btn delete-btn"
-                  [attr.aria-label]="'ลบ ' + item.name"
-                  title="ลบ"
-                  (click)="openDeleteModal(item)"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 6H21M9 6V3H15V6" />
-                    <path d="M5 6L6 21H18L19 6" />
-                    <path d="M10 10V17M14 10V17" />
-                  </svg>
-                </button>
-              </div>
-            </td>
-          </tr>
-          } @empty {
-          <tr>
-            <td colspan="5" class="empty-cell">ไม่พบข้อมูล</td>
-          </tr>
+                <!-- Actions -->
+                <td>
+                  <div class="action-group">
+
+                    <!-- แก้ไข -->
+                    <button
+                      type="button"
+                      class="icon-btn edit-btn"
+                      [attr.aria-label]="'แก้ไข ' + item.name"
+                      title="แก้ไข"
+                      (click)="editItem(item)"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 20H4V12L15 1L23 9L12 20Z" />
+                        <path d="M12 4L20 12" />
+                      </svg>
+                    </button>
+
+                    <!-- ลบ -->
+                    <button
+                      type="button"
+                      class="icon-btn delete-btn"
+                      [attr.aria-label]="'ลบ ' + item.name"
+                      title="ลบ"
+                      (click)="openDeleteModal(item)"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6H21M9 6V3H15V6" />
+                        <path d="M5 6L6 21H18L19 6" />
+                        <path d="M10 10V17M14 10V17" />
+                      </svg>
+                    </button>
+
+                  </div>
+                </td>
+              </tr>
+
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-cell">
+                  ไม่พบข้อมูล
+                </td>
+              </tr>
+            }
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+
+        <!-- จำนวนรายการ ด้านซ้าย -->
+        <div
+          class="pagination-info"
+          role="status"
+        >
+          แสดง {{ startEntry() }}–{{ endEntry() }}
+          จาก {{ totalEntries() }} รายการ
+        </div>
+
+        <!-- ปุ่มเปลี่ยนหน้า ด้านขวา -->
+        <div class="pagination-buttons">
+
+          <!-- หน้าแรก -->
+          <button
+            type="button"
+            aria-label="หน้าแรก"
+            title="หน้าแรก"
+            [disabled]="activePage() === 1"
+            (click)="goToPage(1)"
+          >
+            &lt;&lt;
+          </button>
+
+          <!-- หน้าก่อนหน้า -->
+          <button
+            type="button"
+            aria-label="หน้าก่อนหน้า"
+            title="หน้าก่อนหน้า"
+            [disabled]="activePage() === 1"
+            (click)="goToPage(activePage() - 1)"
+          >
+            &lt;
+          </button>
+
+          <!-- เลขหน้า -->
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              [class.active-page]="page === activePage()"
+              [attr.aria-current]="page === activePage() ? 'page' : null"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
           }
-        </tbody>
-      </table>
-    </div>
 
-    <div class="table-footer" role="status">
-      แสดง {{ filteredItems().length }} จาก {{ items().length }} รายการ
-    </div>
+          <!-- หน้าถัดไป -->
+          <button
+            type="button"
+            aria-label="หน้าถัดไป"
+            title="หน้าถัดไป"
+            [disabled]="activePage() === totalPages()"
+            (click)="goToPage(activePage() + 1)"
+          >
+            &gt;
+          </button>
+
+          <!-- หน้าสุดท้าย -->
+          <button
+            type="button"
+            aria-label="หน้าสุดท้าย"
+            title="หน้าสุดท้าย"
+            [disabled]="activePage() === totalPages()"
+            (click)="goToPage(totalPages())"
+          >
+            &gt;&gt;
+          </button>
+
+        </div>
+      </div>
+
     }
+
   </section>
-
-
 </main>
 
 <!-- Modal เพิ่มและแก้ไข -->
@@ -190,9 +327,13 @@
   aria-labelledby="item-dialog-title"
   (cancel)="cancelItemDialog($event)"
 >
+
+  <!-- Modal Header -->
   <div class="modal-header">
     <h2 id="item-dialog-title">
-      {{ editingId() === null ? 'เพิ่มยี่ห้อรถ' : 'แก้ไขยี่ห้อรถ' }}
+      {{ editingId() === null
+        ? 'เพิ่มยี่ห้อรถ'
+        : 'แก้ไขยี่ห้อรถ' }}
     </h2>
 
     <button
@@ -206,13 +347,26 @@
     </button>
   </div>
 
-  <form class="modal-body" (ngSubmit)="saveItem()" novalidate>
+  <!-- Modal Body -->
+  <form
+    class="modal-body"
+    (ngSubmit)="saveItem()"
+    novalidate
+  >
+
+    <!-- Form Error -->
     @if (formError()) {
-    <div class="alert alert-danger" role="alert">{{ formError() }}</div>
+      <div
+        class="alert alert-danger"
+        role="alert"
+      >
+        {{ formError() }}
+      </div>
     }
 
     <!-- รหัสยี่ห้อรถ -->
     <div class="form-group">
+
       <label for="brand-code">
         รหัสยี่ห้อรถ
         <span class="required">*</span>
@@ -235,13 +389,22 @@
 
       <small id="code-hint">
         @if (codeError()) {
-        <span class="field-error" role="alert"> {{ codeError() }} </span>
-        } @else { {{ code().length }}/20 ตัวอักษร }
+          <span
+            class="field-error"
+            role="alert"
+          >
+            {{ codeError() }}
+          </span>
+        } @else {
+          {{ code().length }}/20 ตัวอักษร
+        }
       </small>
+
     </div>
 
     <!-- ชื่อยี่ห้อรถ -->
     <div class="form-group">
+
       <label for="brand-name">
         ชื่อยี่ห้อรถ
         <span class="required">*</span>
@@ -263,9 +426,17 @@
 
       <small id="name-hint">
         @if (nameError()) {
-        <span class="field-error" role="alert"> {{ nameError() }} </span>
-        } @else { {{ name().length }}/100 ตัวอักษร }
+          <span
+            class="field-error"
+            role="alert"
+          >
+            {{ nameError() }}
+          </span>
+        } @else {
+          {{ name().length }}/100 ตัวอักษร
+        }
       </small>
+
     </div>
 
     <!-- Active -->
@@ -280,7 +451,9 @@
       เปิดใช้งาน
     </label>
 
+    <!-- Modal Footer -->
     <div class="modal-footer">
+
       <button
         type="button"
         class="btn btn-outline"
@@ -290,9 +463,16 @@
         ยกเลิก
       </button>
 
-      <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
-        {{ isSaving() ? 'กำลังบันทึก...' : 'บันทึก' }}
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="isSaving()"
+      >
+        {{ isSaving()
+          ? 'กำลังบันทึก...'
+          : 'บันทึก' }}
       </button>
+
     </div>
   </form>
 </dialog>
@@ -305,8 +485,13 @@
   aria-describedby="delete-description"
   (cancel)="cancelDeleteDialog($event)"
 >
+
+  <!-- Modal Header -->
   <div class="modal-header">
-    <h2 id="delete-dialog-title">ยืนยันการลบข้อมูล</h2>
+
+    <h2 id="delete-dialog-title">
+      ยืนยันการลบข้อมูล
+    </h2>
 
     <button
       type="button"
@@ -317,26 +502,49 @@
     >
       ×
     </button>
+
   </div>
 
+  <!-- Modal Body -->
   <div class="modal-body">
-    <div class="delete-symbol" aria-hidden="true">!</div>
 
-    <div id="delete-description" class="delete-description">
+    <div
+      class="delete-symbol"
+      aria-hidden="true"
+    >
+      !
+    </div>
+
+    <div
+      id="delete-description"
+      class="delete-description"
+    >
       <p>
         คุณต้องการลบ
-        <strong>{{ deletingItem()?.name }}</strong>
+        <strong>
+          {{ deletingItem()?.name }}
+        </strong>
         หรือไม่?
       </p>
 
-      <p class="muted">ข้อมูลที่ลบแล้วไม่สามารถเรียกคืนผ่านหน้านี้ได้</p>
+      <p class="muted">
+        ข้อมูลที่ลบแล้วไม่สามารถเรียกคืนผ่านหน้านี้ได้
+      </p>
     </div>
 
+    <!-- Delete Error -->
     @if (deleteError()) {
-    <div class="alert alert-danger" role="alert">{{ deleteError() }}</div>
+      <div
+        class="alert alert-danger"
+        role="alert"
+      >
+        {{ deleteError() }}
+      </div>
     }
 
+    <!-- Modal Footer -->
     <div class="modal-footer">
+
       <button
         type="button"
         class="btn btn-outline"
@@ -353,50 +561,82 @@
         [disabled]="isDeleting()"
         (click)="deleteItem()"
       >
-        {{ isDeleting() ? 'กำลังลบ...' : 'ยืนยันการลบ' }}
+        {{ isDeleting()
+          ? 'กำลังลบ...'
+          : 'ยืนยันการลบ' }}
       </button>
+
     </div>
   </div>
 </dialog>
 
 <!-- Toast Notification มุมขวาล่าง -->
-<div class="toast-region" aria-live="polite" aria-atomic="true">
+<div
+  class="toast-region"
+  aria-live="polite"
+  aria-atomic="true"
+>
+
   @if (toastMessage()) {
-  <div class="toast" [class.toast-error]="toastType() === 'error'">
-    <div class="toast-header">
-      <div class="toast-icon" aria-hidden="true">
-        @if (toastType() === 'success') {
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+
+    <div
+      class="toast"
+      [class.toast-error]="toastType() === 'error'"
+    >
+
+      <div class="toast-header">
+
+        <!-- Toast Icon -->
+        <div
+          class="toast-icon"
+          aria-hidden="true"
         >
-          <circle cx="12" cy="12" r="10" />
-          <path d="M8 12L11 15L16 9" />
-        </svg>
-        } @else {
-        <span>!</span>
-        }
+
+          @if (toastType() === 'success') {
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M8 12L11 15L16 9" />
+            </svg>
+
+          } @else {
+            <span>!</span>
+          }
+
+        </div>
+
+        <!-- Toast Title -->
+        <strong>
+          {{ toastType() === 'success'
+            ? 'ดำเนินการสำเร็จ'
+            : 'เกิดข้อผิดพลาด' }}
+        </strong>
+
+        <!-- Toast Close -->
+        <button
+          type="button"
+          class="toast-close"
+          aria-label="ปิดการแจ้งเตือน"
+          (click)="closeToast()"
+        >
+          ×
+        </button>
+
       </div>
 
-      <strong>
-        {{ toastType() === 'success' ? 'ดำเนินการสำเร็จ' : 'เกิดข้อผิดพลาด' }}
-      </strong>
+      <!-- Toast Message -->
+      <div class="toast-body">
+        {{ toastMessage() }}
+      </div>
 
-      <button
-        type="button"
-        class="toast-close"
-        aria-label="ปิดการแจ้งเตือน"
-        (click)="closeToast()"
-      >
-        ×
-      </button>
     </div>
 
-    <div class="toast-body">{{ toastMessage() }}</div>
-  </div>
   }
+
 </div>
