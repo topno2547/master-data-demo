@@ -5,9 +5,6 @@ class Api::MasterItemsController < ApplicationController
   rescue_from ActiveRecord::RecordNotUnique,
               with: :duplicate_code
 
-  rescue_from ActionController::ParameterMissing,
-              with: :bad_request
-
   def index
     render json: MasterItem.order(:id)
   end
@@ -25,8 +22,7 @@ class Api::MasterItemsController < ApplicationController
     if item.save
       render json: item, status: :created
     else
-      render json: item.errors,
-             status: 422
+      render_validation_errors(item)
     end
   end
 
@@ -38,8 +34,7 @@ class Api::MasterItemsController < ApplicationController
     if item.update(attributes)
       render json: item
     else
-      render json: item.errors,
-             status: 422
+      render_validation_errors(item)
     end
   end
 
@@ -62,32 +57,43 @@ class Api::MasterItemsController < ApplicationController
 
     return true unless raw.key?(:active)
 
-    if [true, false].include?(raw[:active])
+    if [ true, false ].include?(raw[:active])
       true
     else
-      render json: {
-        active: ["must be a boolean"]
-      }, status: 422
+      render_api_error(
+        code: "validation_failed",
+        message: "Master item is invalid",
+        status: :unprocessable_entity,
+        fields: { active: [ "must be a boolean" ] }
+      )
 
       false
     end
   end
 
   def not_found
-    render json: {
-      error: "Master item not found"
-    }, status: :not_found
+    render_api_error(
+      code: "not_found",
+      message: "Master item not found",
+      status: :not_found
+    )
   end
 
   def duplicate_code
-    render json: {
-      code: ["has already been taken"]
-    }, status: 422
+    render_api_error(
+      code: "validation_failed",
+      message: "Master item is invalid",
+      status: :unprocessable_entity,
+      fields: { code: [ "has already been taken" ] }
+    )
   end
 
-  def bad_request
-    render json: {
-      error: "Invalid request parameters"
-    }, status: :bad_request
+  def render_validation_errors(item)
+    render_api_error(
+      code: "validation_failed",
+      message: "Master item is invalid",
+      status: :unprocessable_entity,
+      fields: item.errors.to_hash
+    )
   end
 end

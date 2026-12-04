@@ -11,8 +11,7 @@
   min-height: 100vh;
   background: var(--background);
   color: var(--text);
-  font-family: "Noto Sans Thai", Tahoma, Arial, sans-serif;
-  font-size: 14px;
+  font-family: "Noto Sans Thai", Arial, sans-serif;  font-size: 14px;
   line-height: 1.6;
 }
 

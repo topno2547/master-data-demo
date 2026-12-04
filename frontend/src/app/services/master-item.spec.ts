@@ -1,21 +1,24 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed } from "@angular/core/testing";
 
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient } from "@angular/common/http";
 
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from "@angular/common/http/testing";
 
-import { MasterItemService, MasterItem } from './master-item';
+import { MasterItemService, MasterItem } from "./master-item";
 
-describe('MasterItemService', () => {
+describe("MasterItemService", () => {
   let service: MasterItemService;
   let httpTesting: HttpTestingController;
 
-  const apiUrl = '/api/master_items';
+  const apiUrl = "/api/master_items";
 
   const mockItem: MasterItem = {
     id: 1,
-    code: 'BR001',
-    name: 'Toyota',
+    code: "BR001",
+    name: "Toyota",
     active: true,
   };
 
@@ -34,28 +37,28 @@ describe('MasterItemService', () => {
   });
 
   // สร้าง Service
-  it('should be created', () => {
+  it("should be created", () => {
     expect(service).toBeTruthy();
   });
 
   // GET
-  it('should get all master items', () => {
+  it("should get all master items", () => {
     service.getAll().subscribe((items) => {
       expect(items).toEqual([mockItem]);
     });
 
     const request = httpTesting.expectOne(apiUrl);
 
-    expect(request.request.method).toBe('GET');
+    expect(request.request.method).toBe("GET");
 
     request.flush([mockItem]);
   });
 
   // POST
-  it('should create a master item', () => {
+  it("should create a master item", () => {
     const payload = {
-      code: 'BR001',
-      name: 'Toyota',
+      code: "BR001",
+      name: "Toyota",
       active: true,
     };
 
@@ -65,7 +68,7 @@ describe('MasterItemService', () => {
 
     const request = httpTesting.expectOne(apiUrl);
 
-    expect(request.request.method).toBe('POST');
+    expect(request.request.method).toBe("POST");
 
     expect(request.request.body).toEqual({
       master_item: payload,
@@ -75,10 +78,10 @@ describe('MasterItemService', () => {
   });
 
   // PATCH
-  it('should update a master item', () => {
+  it("should update a master item", () => {
     const payload = {
-      code: 'BR001',
-      name: 'Toyota Thailand',
+      code: "BR001",
+      name: "Toyota Thailand",
       active: false,
     };
 
@@ -93,7 +96,7 @@ describe('MasterItemService', () => {
 
     const request = httpTesting.expectOne(`${apiUrl}/1`);
 
-    expect(request.request.method).toBe('PATCH');
+    expect(request.request.method).toBe("PATCH");
 
     expect(request.request.body).toEqual({
       master_item: payload,
@@ -103,24 +106,24 @@ describe('MasterItemService', () => {
   });
 
   // DELETE
-  it('should delete a master item', () => {
+  it("should delete a master item", () => {
     service.delete(1).subscribe();
 
     const request = httpTesting.expectOne(`${apiUrl}/1`);
 
-    expect(request.request.method).toBe('DELETE');
+    expect(request.request.method).toBe("DELETE");
 
     request.flush(null, {
       status: 204,
-      statusText: 'No Content',
+      statusText: "No Content",
     });
   });
 
   // API Error
-  it('should return API errors', () => {
+  it("should return API errors", () => {
     service.getAll().subscribe({
       next: () => {
-        throw new Error('Expected an API error');
+        throw new Error("Expected an API error");
       },
 
       error: (error) => {
@@ -132,11 +135,11 @@ describe('MasterItemService', () => {
 
     request.flush(
       {
-        error: 'Internal Server Error',
+        error: "Internal Server Error",
       },
       {
         status: 500,
-        statusText: 'Internal Server Error',
+        statusText: "Internal Server Error",
       },
     );
   });

@@ -6,31 +6,28 @@ import {
   signal,
   computed,
   inject,
-  afterNextRender
-} from '@angular/core';
+  afterNextRender,
+} from "@angular/core";
 
-import { FormsModule } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from "@angular/forms";
+import { HttpErrorResponse } from "@angular/common/http";
 
-import {
-  MasterItemService,
-  MasterItem
-} from './services/master-item';
+import { MasterItemService, MasterItem } from "./services/master-item";
 
 @Component({
-  selector: 'app-root',
+  selector: "app-root",
   imports: [FormsModule],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  templateUrl: "./app.html",
+  styleUrl: "./app.css",
 })
 export class App {
   private masterItemService = inject(MasterItemService);
   private destroyRef = inject(DestroyRef);
 
-  @ViewChild('itemDialog', { static: true })
+  @ViewChild("itemDialog", { static: true })
   private itemDialog!: ElementRef<HTMLDialogElement>;
 
-  @ViewChild('deleteDialog', { static: true })
+  @ViewChild("deleteDialog", { static: true })
   private deleteDialog!: ElementRef<HTMLDialogElement>;
 
   // =========================
@@ -39,23 +36,22 @@ export class App {
 
   protected items = signal<MasterItem[]>([]);
   protected isLoading = signal(true);
-  protected loadError = signal('');
+  protected loadError = signal("");
 
   // =========================
   // ระบบค้นหา
   // =========================
 
-  protected searchText = signal('');
-  protected searchKeyword = signal('');
+  protected searchText = signal("");
+  protected searchKeyword = signal("");
 
   protected filteredItems = computed(() => {
-    const keyword = this.searchKeyword()
-      .trim()
-      .toLowerCase();
+    const keyword = this.searchKeyword().trim().toLowerCase();
 
-    return this.items().filter((item) =>
-      item.code.toLowerCase().includes(keyword) ||
-      item.name.toLowerCase().includes(keyword)
+    return this.items().filter(
+      (item) =>
+        item.code.toLowerCase().includes(keyword) ||
+        item.name.toLowerCase().includes(keyword),
     );
   });
 
@@ -63,8 +59,8 @@ export class App {
   // ข้อมูลในฟอร์ม
   // =========================
 
-  protected code = signal('');
-  protected name = signal('');
+  protected code = signal("");
+  protected name = signal("");
   protected active = signal(true);
 
   protected editingId = signal<number | null>(null);
@@ -74,10 +70,10 @@ export class App {
   // Validation และ Error
   // =========================
 
-  protected codeError = signal('');
-  protected nameError = signal('');
-  protected formError = signal('');
-  protected deleteError = signal('');
+  protected codeError = signal("");
+  protected nameError = signal("");
+  protected formError = signal("");
+  protected deleteError = signal("");
 
   protected isSaving = signal(false);
   protected isDeleting = signal(false);
@@ -86,14 +82,11 @@ export class App {
   // Toast Notification
   // =========================
 
-  protected toastMessage = signal('');
+  protected toastMessage = signal("");
 
-  protected toastType = signal<'success' | 'error'>(
-    'success'
-  );
+  protected toastType = signal<"success" | "error">("success");
 
-  private toastTimer: ReturnType<typeof setTimeout> | null =
-    null;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     afterNextRender(() => {
@@ -109,10 +102,7 @@ export class App {
   // เปิด Toast
   // =========================
 
-  showToast(
-    message: string,
-    type: 'success' | 'error' = 'success'
-  ) {
+  showToast(message: string, type: "success" | "error" = "success") {
     this.clearToastTimer();
 
     this.toastMessage.set(message);
@@ -126,7 +116,7 @@ export class App {
   // ปิด Toast
   closeToast() {
     this.clearToastTimer();
-    this.toastMessage.set('');
+    this.toastMessage.set("");
   }
 
   // ล้าง Timer เดิม
@@ -143,7 +133,7 @@ export class App {
 
   loadItems() {
     this.isLoading.set(true);
-    this.loadError.set('');
+    this.loadError.set("");
 
     this.masterItemService.getAll().subscribe({
       next: (data) => {
@@ -152,15 +142,10 @@ export class App {
       },
 
       error: (error: HttpErrorResponse) => {
-        this.loadError.set(
-          this.getRequestError(
-            error,
-            'ไม่สามารถโหลดข้อมูลได้'
-          )
-        );
+        this.loadError.set(this.getRequestError(error, "ไม่สามารถโหลดข้อมูลได้"));
 
         this.isLoading.set(false);
-      }
+      },
     });
   }
 
@@ -169,15 +154,13 @@ export class App {
   // =========================
 
   searchItems() {
-    this.searchKeyword.set(
-      this.searchText().trim()
-    );
+    this.searchKeyword.set(this.searchText().trim());
   }
 
   // ล้างกรอง
   clearFilter() {
-    this.searchText.set('');
-    this.searchKeyword.set('');
+    this.searchText.set("");
+    this.searchKeyword.set("");
   }
 
   // =========================
@@ -185,9 +168,9 @@ export class App {
   // =========================
 
   private clearFormErrors() {
-    this.codeError.set('');
-    this.nameError.set('');
-    this.formError.set('');
+    this.codeError.set("");
+    this.nameError.set("");
+    this.formError.set("");
   }
 
   // =========================
@@ -197,8 +180,8 @@ export class App {
   openModal() {
     this.editingId.set(null);
 
-    this.code.set('');
-    this.name.set('');
+    this.code.set("");
+    this.name.set("");
     this.active.set(true);
 
     this.clearFormErrors();
@@ -251,23 +234,15 @@ export class App {
     const name = this.name().trim();
 
     if (!code) {
-      this.codeError.set(
-        'กรุณากรอกรหัสยี่ห้อรถ'
-      );
+      this.codeError.set("กรุณากรอกรหัสยี่ห้อรถ");
     } else if (code.length > 20) {
-      this.codeError.set(
-        'รหัสต้องไม่เกิน 20 ตัวอักษร'
-      );
+      this.codeError.set("รหัสต้องไม่เกิน 20 ตัวอักษร");
     }
 
     if (!name) {
-      this.nameError.set(
-        'กรุณากรอกชื่อยี่ห้อรถ'
-      );
+      this.nameError.set("กรุณากรอกชื่อยี่ห้อรถ");
     } else if (name.length > 100) {
-      this.nameError.set(
-        'ชื่อต้องไม่เกิน 100 ตัวอักษร'
-      );
+      this.nameError.set("ชื่อต้องไม่เกิน 100 ตัวอักษร");
     }
 
     return !this.codeError() && !this.nameError();
@@ -289,16 +264,17 @@ export class App {
     const item = {
       code: this.code().trim(),
       name: this.name().trim(),
-      active: this.active()
+      active: this.active(),
     };
 
     const id = this.editingId();
 
     this.isSaving.set(true);
 
-    const request = id === null
-      ? this.masterItemService.create(item)
-      : this.masterItemService.update(id, item);
+    const request =
+      id === null
+        ? this.masterItemService.create(item)
+        : this.masterItemService.update(id, item);
 
     request.subscribe({
       next: () => {
@@ -306,11 +282,7 @@ export class App {
 
         this.closeModal();
 
-        this.showToast(
-          id === null
-            ? 'เพิ่มข้อมูลสำเร็จ'
-            : 'แก้ไขข้อมูลสำเร็จ'
-        );
+        this.showToast(id === null ? "เพิ่มข้อมูลสำเร็จ" : "แก้ไขข้อมูลสำเร็จ");
 
         this.loadItems();
       },
@@ -318,7 +290,7 @@ export class App {
       error: (error: HttpErrorResponse) => {
         this.isSaving.set(false);
         this.handleSaveError(error);
-      }
+      },
     });
   }
 
@@ -329,57 +301,42 @@ export class App {
   private handleSaveError(error: HttpErrorResponse) {
     if (error.status === 422) {
       const errors =
-        error.error?.errors ?? error.error;
+        error.error?.error?.fields ?? error.error?.errors ?? error.error;
 
       let hasFieldError = false;
 
       if (errors?.code) {
         const messages = String(errors.code);
 
-        if (messages.includes('taken')) {
-          this.codeError.set(
-            'รหัสยี่ห้อรถนี้มีอยู่แล้ว'
-          );
+        if (messages.includes("taken")) {
+          this.codeError.set("รหัสยี่ห้อรถนี้มีอยู่แล้ว");
         } else {
-          this.codeError.set(
-            'รหัสยี่ห้อรถไม่ถูกต้องหรือซ้ำกับข้อมูลเดิม'
-          );
+          this.codeError.set("รหัสยี่ห้อรถไม่ถูกต้องหรือซ้ำกับข้อมูลเดิม");
         }
 
         hasFieldError = true;
       }
 
       if (errors?.name) {
-        this.nameError.set(
-          'ชื่อยี่ห้อรถไม่ถูกต้อง'
-        );
+        this.nameError.set("ชื่อยี่ห้อรถไม่ถูกต้อง");
 
         hasFieldError = true;
       }
 
       if (errors?.active) {
-        this.formError.set(
-          'สถานะการใช้งานไม่ถูกต้อง'
-        );
+        this.formError.set("สถานะการใช้งานไม่ถูกต้อง");
 
         hasFieldError = true;
       }
 
       if (!hasFieldError) {
-        this.formError.set(
-          'ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง'
-        );
+        this.formError.set("ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
       }
 
       return;
     }
 
-    this.formError.set(
-      this.getRequestError(
-        error,
-        'ไม่สามารถบันทึกข้อมูลได้'
-      )
-    );
+    this.formError.set(this.getRequestError(error, "ไม่สามารถบันทึกข้อมูลได้"));
   }
 
   // =========================
@@ -388,7 +345,7 @@ export class App {
 
   openDeleteModal(item: MasterItem) {
     this.deletingItem.set(item);
-    this.deleteError.set('');
+    this.deleteError.set("");
 
     this.closeToast();
 
@@ -404,7 +361,7 @@ export class App {
     this.deleteDialog.nativeElement.close();
 
     this.deletingItem.set(null);
-    this.deleteError.set('');
+    this.deleteError.set("");
   }
 
   // รองรับ Escape
@@ -425,7 +382,7 @@ export class App {
     }
 
     this.isDeleting.set(true);
-    this.deleteError.set('');
+    this.deleteError.set("");
 
     this.masterItemService.delete(item.id).subscribe({
       next: () => {
@@ -433,7 +390,7 @@ export class App {
 
         this.closeDeleteModal();
 
-        this.showToast('ลบข้อมูลสำเร็จ');
+        this.showToast("ลบข้อมูลสำเร็จ");
 
         this.loadItems();
       },
@@ -441,13 +398,8 @@ export class App {
       error: (error: HttpErrorResponse) => {
         this.isDeleting.set(false);
 
-        this.deleteError.set(
-          this.getRequestError(
-            error,
-            'ไม่สามารถลบข้อมูลได้'
-          )
-        );
-      }
+        this.deleteError.set(this.getRequestError(error, "ไม่สามารถลบข้อมูลได้"));
+      },
     });
   }
 
@@ -455,16 +407,13 @@ export class App {
   // แปลง HTTP Error เป็นภาษาไทย
   // =========================
 
-  private getRequestError(
-    error: HttpErrorResponse,
-    fallback: string
-  ): string {
+  private getRequestError(error: HttpErrorResponse, fallback: string): string {
     if ([0, 502, 503, 504].includes(error.status)) {
-      return 'ไม่สามารถเชื่อมต่อ API ได้ กรุณาลองใหม่';
+      return "ไม่สามารถเชื่อมต่อ API ได้ กรุณาลองใหม่";
     }
 
     if (error.status === 404) {
-      return 'ไม่พบข้อมูลที่ต้องการ';
+      return "ไม่พบข้อมูลที่ต้องการ";
     }
 
     return `${fallback} กรุณาลองใหม่อีกครั้ง`;

@@ -9,7 +9,7 @@ class MasterItem < ApplicationRecord
             length: { maximum: 100 }
 
   validates :active,
-            inclusion: { in: [true, false] }
+            inclusion: { in: [ true, false ] }
 
   before_validation :normalize_fields
 

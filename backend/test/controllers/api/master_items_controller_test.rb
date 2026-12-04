@@ -96,6 +96,10 @@ class Api::MasterItemsControllerTest < ActionDispatch::IntegrationTest
       as: :json
 
     assert_response 422
+
+    body = JSON.parse(response.body)
+    assert_equal "validation_failed", body.dig("error", "code")
+    assert body.dig("error", "fields", "code").present?
   end
 
   # จำกัดความยาวรหัส
@@ -129,6 +133,9 @@ class Api::MasterItemsControllerTest < ActionDispatch::IntegrationTest
       as: :json
 
     assert_response 422
+
+    body = JSON.parse(response.body)
+    assert_equal [ "must be a boolean" ], body.dig("error", "fields", "active")
   end
 
   # ไม่อนุญาตให้ active เป็น null
@@ -162,5 +169,30 @@ class Api::MasterItemsControllerTest < ActionDispatch::IntegrationTest
     get api_master_item_url(0)
 
     assert_response :not_found
+
+    body = JSON.parse(response.body)
+    assert_equal "not_found", body.dig("error", "code")
+  end
+
+  test "should return JSON for a missing master item parameter" do
+    post api_master_items_url,
+      params: {},
+      as: :json
+
+    assert_response :bad_request
+
+    body = JSON.parse(response.body)
+    assert_equal "missing_parameter", body.dig("error", "code")
+  end
+
+  test "should return JSON for malformed JSON" do
+    post api_master_items_url,
+      params: '{"master_item":',
+      headers: { "CONTENT_TYPE" => "application/json" }
+
+    assert_response :bad_request
+
+    body = JSON.parse(response.body)
+    assert_equal "invalid_json", body.dig("error", "code")
   end
 end

@@ -21,7 +21,7 @@ class HardenMasterItems < ActiveRecord::Migration[8.1]
       name: "master_items_active_boolean"
 
     add_index :master_items,
-      "LOWER(code)",
+      "LOWER(TRIM(code))",
       unique: true,
       name: "index_master_items_on_lower_code"
   end
