@@ -101,8 +101,8 @@ to delete the database volume.
 
 ## Seed Behavior
 
-Seed data is created when the master_items table is empty.
-If data already exists, seeding is skipped.
+Seed data is checked by normalized code on every API startup.
+Only missing records are created; existing records are left unchanged.
 
 ## Environment
 

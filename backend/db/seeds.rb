@@ -1,9 +1,4 @@
 
-if MasterItem.exists?
-  puts "Seed skipped: Data already exists."
-  return
-end
-
 brands = [
   { code: "BR001", name: "Toyota", active: true },
   { code: "BR002", name: "Honda", active: true },
