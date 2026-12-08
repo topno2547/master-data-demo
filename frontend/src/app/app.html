@@ -59,6 +59,7 @@
           type="search"
           placeholder="รหัส / ชื่อที่แสดง"
           [(ngModel)]="searchText"
+          (ngModelChange)="onSearchChange($event)"
         />
 
                 <!-- ตัวกรองสถานะ -->

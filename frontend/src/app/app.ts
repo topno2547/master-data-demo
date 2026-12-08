@@ -212,6 +212,12 @@ export class App {
   // SEARCH: ค้นหาข้อมูล
   // =========================
 
+  onSearchChange(value: string) {
+    this.searchText.set(value);
+    this.searchKeyword.set(value.trim());
+    this.currentPage.set(1);
+  }
+
   searchItems() {
     this.searchKeyword.set(this.searchText().trim());
     this.statusKeyword.set(this.statusFilter());

@@ -125,8 +125,6 @@ describe("App", () => {
   // ค้นหาด้วยชื่อ
   it("should search by name", async () => {
     await enterValue("#search", "honda");
-
-    app.searchItems();
     await refresh();
 
     expect(tableRows().length).toBe(1);
@@ -136,25 +134,50 @@ describe("App", () => {
   // ค้นหาด้วยรหัส
   it("should search by code", async () => {
     await enterValue("#search", "br001");
-
-    app.searchItems();
     await refresh();
 
     expect(tableRows().length).toBe(1);
     expect(tableRows()[0].textContent).toContain("Toyota");
   });
 
-  // ยังไม่ค้นหาจนกดปุ่ม
-  it("should wait until search is submitted", async () => {
+  // ค้นหาทันทีขณะพิมพ์
+  it("should filter as search text changes", async () => {
     await enterValue("#search", "Honda");
 
-    expect(tableRows().length).toBe(2);
+    expect(tableRows().length).toBe(1);
+    expect(tableRows()[0].textContent).toContain("Honda");
+  });
+
+  it("should filter active items", async () => {
+    app.selectStatus("active");
+    await refresh();
+
+    expect(tableRows().length).toBe(1);
+    expect(tableRows()[0].textContent).toContain("Toyota");
+  });
+
+  it("should filter inactive items", async () => {
+    app.selectStatus("inactive");
+    await refresh();
+
+    expect(tableRows().length).toBe(1);
+    expect(tableRows()[0].textContent).toContain("Honda");
+  });
+
+  it("should combine live search with status changes", async () => {
+    await enterValue("#search", "Honda");
+    app.selectStatus("active");
+    await refresh();
+
+    expect(tableRows().length).toBe(1);
+    expect(element.textContent).toContain("ไม่พบข้อมูล");
+    expect(element.textContent).not.toContain("BR002");
   });
 
   // ล้างกรอง
   it("should clear search filters", async () => {
     await enterValue("#search", "Honda");
-
+    app.selectStatus("inactive");
     app.searchItems();
     await refresh();
 
@@ -166,6 +189,30 @@ describe("App", () => {
     const input = element.querySelector("#search") as HTMLInputElement;
 
     expect(input.value).toBe("");
+    expect(element.querySelector(".status-trigger")?.textContent).toContain("ทั้งหมด");
+  });
+
+  it("should return to the first page when search text changes", async () => {
+    const manyItems = Array.from({ length: 11 }, (_, index) => ({
+      id: index + 1,
+      code: `BR${String(index + 1).padStart(3, "0")}`,
+      name: `Brand ${index + 1}`,
+      active: true,
+    }));
+
+    mockService.getAll.mockReturnValue(of(manyItems));
+    app.loadItems();
+    app.goToPage(2);
+    await refresh();
+
+    expect(tableRows().length).toBe(1);
+    expect(tableRows()[0].textContent).toContain("Brand 11");
+
+    await enterValue("#search", "Brand");
+    await refresh();
+
+    expect(tableRows().length).toBe(10);
+    expect(tableRows()[0].textContent).toContain("Brand 1");
   });
 
   // ไม่มีข้อมูล
