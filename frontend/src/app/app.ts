@@ -203,6 +203,8 @@ export class App {
   // เลือกสถานะ
   selectStatus(value: string) {
     this.statusFilter.set(value);
+    this.statusKeyword.set(value);
+    this.currentPage.set(1);
     this.isStatusOpen.set(false);
   }
 
