@@ -19,9 +19,10 @@
 
 | ส่วน | เทคโนโลยี |
 | --- | --- |
-| Frontend | Angular 22, TypeScript, Signals, Vitest |
-| Backend | Ruby 3.4.13, Ruby on Rails 8.1, Minitest |
+| Frontend | Angular 22.3.2, Angular CLI 22.3.0, TypeScript 6.0.3, Signals, Vitest 5.1.2 |
+| Backend | Ruby 3.4.13, Ruby on Rails 8.1.4.1, Minitest |
 | Database | PostgreSQL 17 |
+| Runtime / Package Manager | Node.js 24.23.0, npm 11.21.3 |
 | Container | Docker, Docker Compose |
 
 ## ภาพรวมสถาปัตยกรรม
@@ -49,17 +50,33 @@ Frontend แยกส่วนแสดงผลที่ใช้ซ้ำอ�
 
 ```text
 App Component
-├── API, State และ Business Logic
+├── API, State, Signals และ Business Logic
 └── Shared Components
     ├── Input       # ช่องกรอกข้อมูลกลาง
     ├── Data Table  # ตารางข้อมูลกลาง
     └── Pagination  # ระบบแบ่งหน้ากลาง
 ```
 
-- `App Component` เป็นผู้เรียก API และควบคุม Signals, การค้นหา, การกรอง และ CRUD
-- Shared Components รับข้อมูลจาก Parent ผ่าน Signal Input
-- Shared Components ส่งเหตุการณ์กลับผ่าน Output
-- Data Table ใช้ Generic Type และ Template Projection เพื่อรองรับ cell ที่กำหนดเอง เช่น สถานะและปุ่มจัดการ
+- `App Component` เป็นผู้เรียก API และควบคุม State, Signals, การค้นหา, การกรอง, Pagination และ CRUD
+- `Shared Input` รับค่าจาก Parent ผ่าน Signal Input และส่งข้อความที่ผู้ใช้กรอกกลับผ่าน `valueChange`
+- `Shared Pagination` รับข้อมูลการแบ่งหน้า และส่งหมายเลขหน้าที่ผู้ใช้เลือกกลับผ่าน `pageChange`
+- `Shared Data Table` ใช้ Generic Type รับ Columns และ Rows และรองรับ Custom Template สำหรับแสดงสถานะกับปุ่มแก้ไข/ลบ
+- ปุ่มแก้ไขและลบใน Data Table อยู่ใน Custom Template ของ `App Component` และเรียก `editItem()` / `openDeleteModal()` โดยตรง ดังนั้น Data Table ไม่ได้ใช้ Output สำหรับสอง action นี้
+- Shared Components ทั้งสามตัวไม่เรียก API โดยตรง
+
+## ประวัติการพัฒนา
+
+### Phase 1: Master Data CRUD
+
+พัฒนาหน้าจอจัดการยี่ห้อรถและ REST API ให้รองรับการอ่าน เพิ่ม แก้ไข ลบ ค้นหา กรองสถานะ แบ่งหน้า ตรวจสอบข้อมูล และแจ้งผลการทำงาน ช่วยให้ข้อมูล Master Data ถูกจัดการผ่าน flow เดียวกันและลดความผิดพลาดจากการแก้ข้อมูลโดยตรง
+
+### Phase 2: Docker & PostgreSQL
+
+เปลี่ยนฐานข้อมูลเป็น PostgreSQL และจัดเตรียม Dockerfile กับ Docker Compose สำหรับ Web, API และ Database พร้อมกำหนด Health Check, Named Volume, Migration และ Seed Data อัตโนมัติ ช่วยให้ทีมเปิด environment เดียวกันได้ด้วยคำสั่งเดียวและเก็บข้อมูลข้ามการสร้าง container ใหม่
+
+### Phase 3: Frontend Refactoring & Shared Components
+
+แยก Input, Data Table และ Pagination ออกจาก `App Component` เป็น Shared Components พร้อมเพิ่ม Component Tests ช่วยลดโค้ด UI ที่ผูกกับหน้าเดียว ทำให้หน้าหลักรับผิดชอบ API/State/Business Logic ชัดเจนขึ้น และเตรียมโครงสร้างสำหรับการนำ Component กลับมาใช้ซ้ำ
 
 ## สิ่งที่ต้องติดตั้ง
 
@@ -73,7 +90,7 @@ App Component
 ### 1. ดาวน์โหลดโปรเจกต์
 
 ```bash
-git clone https://github.com/topno2547/master-data-demo.git
+git clone -b refactor/shared-components https://github.com/topno2547/master-data-demo.git
 cd master-data-demo
 ```
 
@@ -129,6 +146,8 @@ docker compose ps
 | `PATCH` | `/api/master_items/:id` | แก้ไขข้อมูล |
 | `DELETE` | `/api/master_items/:id` | ลบข้อมูล |
 
+Endpoint ทั้งหมดในตารางได้รับการยืนยันจาก `rails routes` แล้ว โดยเชื่อมกับ action `index`, `show`, `create`, `update` และ `destroy` ตามลำดับ นอกจากนี้ Rails ยังสร้าง `PUT /api/master_items/:id` สำหรับ action `update` ด้วย แต่ Frontend ปัจจุบันใช้ `PATCH`
+
 ตัวอย่างข้อมูลสำหรับเพิ่มหรือแก้ไข:
 
 ```json
@@ -150,7 +169,13 @@ bundle exec rails db:migrate
 bundle exec rails db:seed
 ```
 
-Seed มีข้อมูลยี่ห้อรถเริ่มต้น 12 รายการ และตรวจสอบรหัสแบบไม่สนใจตัวพิมพ์เล็ก-ใหญ่หรือช่องว่างหัวท้าย จึงไม่สร้างข้อมูล Seed ซ้ำและไม่เขียนทับข้อมูลเดิม
+Seed กำหนดข้อมูลยี่ห้อรถเริ่มต้น 12 รายการ ก่อนสร้างแต่ละรายการจะตรวจว่ามี `code` เดิมหรือไม่ด้วยเงื่อนไข `LOWER(TRIM(code))` เทียบกับรหัส Seed ที่แปลงเป็นตัวพิมพ์เล็ก หากพบจะข้ามรายการนั้น และหากไม่พบจึงเรียก `create!`
+
+กลไกนี้ป้องกันการสร้าง Seed ซ้ำจากความต่างของตัวพิมพ์เล็ก-ใหญ่หรือช่องว่างหัวท้าย แต่ไม่ได้แก้ไขชื่อหรือสถานะของข้อมูลเดิม และจำนวนข้อมูลจริงอาจมากกว่า 12 รายการเมื่อผู้ใช้เพิ่มข้อมูลผ่านระบบ
+
+- หากผู้ใช้ลบรายการ Seed เดิม เมื่อเริ่ม API container ใหม่ `db:seed` จะพบว่าไม่มี `code` นั้นและสร้างรายการกลับมาด้วยค่าที่กำหนดใน `seeds.rb`
+- หากผู้ใช้เปลี่ยนเฉพาะ `name` หรือ `active` แต่ยังใช้ `code` เดิม Seed จะข้ามรายการนั้นและเก็บค่าที่ผู้ใช้แก้ไว้
+- หากผู้ใช้เปลี่ยน `code` ของรายการ Seed เดิม เมื่อเริ่ม API container ใหม่ ระบบจะมองว่า `code` ต้นฉบับหายไปและสร้างรายการใหม่ด้วยรหัสต้นฉบับ ส่วนรายการที่เปลี่ยนรหัสจะยังคงอยู่ จึงอาจมีทั้งสองรายการ
 
 ## เชื่อมต่อ PostgreSQL ด้วย DBeaver
 
@@ -170,13 +195,26 @@ Seed มีข้อมูลยี่ห้อรถเริ่มต้น 12
 
 เปิด services ด้วย `docker compose up -d` ก่อนรันคำสั่งทดสอบ
 
+ผลการทดสอบล่าสุดเมื่อวันที่ **8 ธันวาคม 2026**:
+
+| Test Suite | Passed |
+| --- | ---: |
+| App Component | 24/24 |
+| Master Item Service | 6/6 |
+| Shared Input | 8/8 |
+| Shared Pagination | 8/8 |
+| Shared Data Table | 6/6 |
+| Frontend Total | 52/52 |
+| Backend Total | 28/28 |
+| **Total** | **80/80** |
+
+Backend มี 43 assertions, 0 failures, 0 errors และ 0 skips ส่วน Frontend Production Build สำเร็จ และ Docker Compose เริ่มทำงานครบทั้ง 3 services ได้แก่ `db`, `api` และ `web`
+
 ### Frontend Tests
 
 ```bash
 docker compose exec web npm test -- --watch=false
 ```
-
-ผลการตรวจล่าสุด: 52 tests ผ่าน ครอบคลุม App, Service, Shared Input, Shared Data Table และ Shared Pagination
 
 ### Frontend Production Build
 
@@ -191,14 +229,20 @@ docker compose exec api env RAILS_ENV=test bundle exec rails db:prepare
 docker compose exec api env RAILS_ENV=test bundle exec rails test
 ```
 
-ผลการตรวจล่าสุด: 28 tests และ 43 assertions ผ่าน โดยไม่มี failure หรือ error
-
 ### Code Quality และ Security
 
 ```bash
 docker compose exec api bundle exec rubocop
 docker compose exec api bundle exec brakeman --no-pager
 ```
+
+ผลการรันจริงวันที่ 8 ธันวาคม 2026: RuboCop ตรวจ 29 files และรายงาน `no offenses detected` ส่วน Brakeman 8.1.1 รัน 80 checks และรายงาน 0 errors กับ 0 security warnings
+
+## ความปลอดภัยของไฟล์ตั้งค่า
+
+- ห้าม commit `.env` หรือเปิดเผยค่า `DB_PASSWORD` จริงใน README, Issue, Log หรือ Screenshot
+- ห้ามนำไฟล์ Secret, private key, token หรือ `backend/.kamal/secrets` ขึ้น GitHub
+- ก่อน commit ให้ตรวจ `git status` และ `git diff --cached` ทุกครั้ง และควร stage เฉพาะไฟล์ที่ต้องการแทนการใช้ `git add .` เมื่อมีไฟล์ที่ยังไม่ได้ตรวจสอบ
 
 ## คำสั่ง Docker ที่ใช้บ่อย
 
