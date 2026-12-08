@@ -1,3 +1,4 @@
+
 import {
   Component,
   ElementRef,
@@ -45,14 +46,50 @@ export class App {
   protected searchText = signal("");
   protected searchKeyword = signal("");
 
+  // =========================
+  // Status Filter
+  // =========================
+
+  protected statusFilter = signal("all");
+  protected statusKeyword = signal("all");
+
+  // สถานะเปิด-ปิด Dropdown
+  protected isStatusOpen = signal(false);
+
+  // รายการตัวเลือก
+  protected statusOptions = [
+    { value: "all", label: "ทั้งหมด" },
+    { value: "active", label: "ใช้งาน" },
+    { value: "inactive", label: "ไม่ใช้งาน" },
+  ];
+
+  // ข้อความของสถานะที่เลือก
+  protected selectedStatusLabel = computed(() =>
+    this.statusOptions.find(
+      (option) => option.value === this.statusFilter()
+    )?.label ?? "ทั้งหมด"
+  );
+
+  // =========================
+  // กรองข้อมูล
+  // =========================
+
   protected filteredItems = computed(() => {
     const keyword = this.searchKeyword().trim().toLowerCase();
+    const status = this.statusKeyword();
 
-    return this.items().filter(
-      (item) =>
+    return this.items().filter((item) => {
+      const matchesKeyword =
         item.code.toLowerCase().includes(keyword) ||
-        item.name.toLowerCase().includes(keyword),
-    );
+        item.name.toLowerCase().includes(keyword);
+
+      const matchesStatus =
+        status === "all" ||
+        (status === "active" && item.active === true) ||
+        (status === "inactive" && item.active === false);
+
+      return matchesKeyword && matchesStatus;
+    });
   });
 
   // =========================
@@ -87,6 +124,10 @@ export class App {
   protected toastType = signal<"success" | "error">("success");
 
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // =========================
+  // Constructor
+  // =========================
 
   constructor() {
     afterNextRender(() => {
@@ -142,11 +183,27 @@ export class App {
       },
 
       error: (error: HttpErrorResponse) => {
-        this.loadError.set(this.getRequestError(error, "ไม่สามารถโหลดข้อมูลได้"));
+        this.loadError.set(
+          this.getRequestError(error, "ไม่สามารถโหลดข้อมูลได้")
+        );
 
         this.isLoading.set(false);
       },
     });
+  }
+
+  // =========================
+  // เปิด-ปิด Status Dropdown
+  // =========================
+
+  toggleStatusDropdown() {
+    this.isStatusOpen.update((value) => !value);
+  }
+
+  // เลือกสถานะ
+  selectStatus(value: string) {
+    this.statusFilter.set(value);
+    this.isStatusOpen.set(false);
   }
 
   // =========================
@@ -155,12 +212,21 @@ export class App {
 
   searchItems() {
     this.searchKeyword.set(this.searchText().trim());
+    this.statusKeyword.set(this.statusFilter());
+    this.currentPage.set(1);
+    this.isStatusOpen.set(false);
   }
 
   // ล้างกรอง
   clearFilter() {
     this.searchText.set("");
     this.searchKeyword.set("");
+
+    this.statusFilter.set("all");
+    this.statusKeyword.set("all");
+
+    this.currentPage.set(1);
+    this.isStatusOpen.set(false);
   }
 
   // =========================
@@ -282,7 +348,11 @@ export class App {
 
         this.closeModal();
 
-        this.showToast(id === null ? "เพิ่มข้อมูลสำเร็จ" : "แก้ไขข้อมูลสำเร็จ");
+        this.showToast(
+          id === null
+            ? "เพิ่มข้อมูลสำเร็จ"
+            : "แก้ไขข้อมูลสำเร็จ"
+        );
 
         this.loadItems();
       },
@@ -301,7 +371,9 @@ export class App {
   private handleSaveError(error: HttpErrorResponse) {
     if (error.status === 422) {
       const errors =
-        error.error?.error?.fields ?? error.error?.errors ?? error.error;
+        error.error?.error?.fields ??
+        error.error?.errors ??
+        error.error;
 
       let hasFieldError = false;
 
@@ -309,9 +381,13 @@ export class App {
         const messages = String(errors.code);
 
         if (messages.includes("taken")) {
-          this.codeError.set("รหัสยี่ห้อรถนี้มีอยู่แล้ว");
+          this.codeError.set(
+            "รหัสยี่ห้อรถนี้มีอยู่แล้ว"
+          );
         } else {
-          this.codeError.set("รหัสยี่ห้อรถไม่ถูกต้องหรือซ้ำกับข้อมูลเดิม");
+          this.codeError.set(
+            "รหัสยี่ห้อรถไม่ถูกต้องหรือซ้ำกับข้อมูลเดิม"
+          );
         }
 
         hasFieldError = true;
@@ -330,13 +406,20 @@ export class App {
       }
 
       if (!hasFieldError) {
-        this.formError.set("ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
+        this.formError.set(
+          "ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง"
+        );
       }
 
       return;
     }
 
-    this.formError.set(this.getRequestError(error, "ไม่สามารถบันทึกข้อมูลได้"));
+    this.formError.set(
+      this.getRequestError(
+        error,
+        "ไม่สามารถบันทึกข้อมูลได้"
+      )
+    );
   }
 
   // =========================
@@ -398,7 +481,12 @@ export class App {
       error: (error: HttpErrorResponse) => {
         this.isDeleting.set(false);
 
-        this.deleteError.set(this.getRequestError(error, "ไม่สามารถลบข้อมูลได้"));
+        this.deleteError.set(
+          this.getRequestError(
+            error,
+            "ไม่สามารถลบข้อมูลได้"
+          )
+        );
       },
     });
   }
@@ -407,7 +495,10 @@ export class App {
   // แปลง HTTP Error เป็นภาษาไทย
   // =========================
 
-  private getRequestError(error: HttpErrorResponse, fallback: string): string {
+  private getRequestError(
+    error: HttpErrorResponse,
+    fallback: string
+  ): string {
     if ([0, 502, 503, 504].includes(error.status)) {
       return "ไม่สามารถเชื่อมต่อ API ได้ กรุณาลองใหม่";
     }
@@ -418,69 +509,74 @@ export class App {
 
     return `${fallback} กรุณาลองใหม่อีกครั้ง`;
   }
-  // Pagination
-protected pageSize = signal(10);
-protected currentPage = signal(1);
 
-protected totalEntries = computed(() =>
-  this.filteredItems().length
-);
+  // =========================
+  // Pagination: การแบ่งหน้า
+  // =========================
 
-protected totalPages = computed(() =>
-  Math.max(
-    1,
-    Math.ceil(this.totalEntries() / this.pageSize())
-  )
-);
+  protected pageSize = signal(10);
+  protected currentPage = signal(1);
 
-protected activePage = computed(() =>
-  Math.min(this.currentPage(), this.totalPages())
-);
-
-protected startEntry = computed(() =>
-  this.totalEntries() === 0
-    ? 0
-    : (this.activePage() - 1) * this.pageSize() + 1
-);
-
-protected endEntry = computed(() =>
-  Math.min(
-    this.activePage() * this.pageSize(),
-    this.totalEntries()
-  )
-);
-
-protected paginatedItems = computed(() => {
-  const start = (this.activePage() - 1) * this.pageSize();
-
-  return this.filteredItems().slice(
-    start,
-    start + this.pageSize()
+  protected totalEntries = computed(() =>
+    this.filteredItems().length
   );
-});
 
-protected pageNumbers = computed(() =>
-  Array.from(
-    { length: this.totalPages() },
-    (_, i) => i + 1
-  )
-);
+  protected totalPages = computed(() =>
+    Math.max(
+      1,
+      Math.ceil(this.totalEntries() / this.pageSize())
+    )
+  );
 
-changePageSize(size: number) {
-  this.pageSize.set(size);
-  this.currentPage.set(1);
-}
+  protected activePage = computed(() =>
+    Math.min(this.currentPage(), this.totalPages())
+  );
 
-goToPage(page: number) {
-  if (page >= 1 && page <= this.totalPages()) {
-    this.currentPage.set(page);
-  }
-}
+  protected startEntry = computed(() =>
+    this.totalEntries() === 0
+      ? 0
+      : (this.activePage() - 1) * this.pageSize() + 1
+  );
 
-scrollToTop() {
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
+  protected endEntry = computed(() =>
+    Math.min(
+      this.activePage() * this.pageSize(),
+      this.totalEntries()
+    )
+  );
+
+  protected paginatedItems = computed(() => {
+    const start =
+      (this.activePage() - 1) * this.pageSize();
+
+    return this.filteredItems().slice(
+      start,
+      start + this.pageSize()
+    );
   });
-}
+
+  protected pageNumbers = computed(() =>
+    Array.from(
+      { length: this.totalPages() },
+      (_, i) => i + 1
+    )
+  );
+
+  changePageSize(size: number) {
+    this.pageSize.set(size);
+    this.currentPage.set(1);
+  }
+
+  goToPage(page: number) {
+    if (page >= 1 && page <= this.totalPages()) {
+      this.currentPage.set(page);
+    }
+  }
+
+  scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }
 }

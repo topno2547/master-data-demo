@@ -897,3 +897,185 @@ input.input-error:not([type="checkbox"]) {
 .table-wrapper th:nth-child(2) {
   width: 20%;
 }
+
+/* =========================
+   Status Dropdown
+   ========================= */
+
+.status-dropdown {
+  position: relative;
+  width: 160px;
+  flex-shrink: 0;
+}
+
+/* ปุ่มเปิด Dropdown */
+
+.status-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+
+  color: #374151;
+  font-family: inherit;
+  font-size: 14px;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.status-trigger:hover {
+  background: #fafafa;
+  border-color: #9ca3af;
+}
+
+.status-trigger.open {
+  border-color: #b91c1c;
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.08);
+}
+
+/* Animation ลูกศร */
+
+.status-arrow {
+  color: #6b7280;
+  flex-shrink: 0;
+
+  transition: transform 0.25s ease;
+}
+
+.status-trigger.open .status-arrow {
+  transform: rotate(180deg);
+  color: #b91c1c;
+}
+
+/* กล่องรายการตัวเลือก */
+
+.status-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+
+  padding: 6px;
+
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  opacity: 0;
+  visibility: hidden;
+
+  transform: translateY(-8px) scale(0.97);
+  transform-origin: top center;
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
+}
+
+.status-menu.open {
+  opacity: 1;
+  visibility: visible;
+
+  transform: translateY(0) scale(1);
+}
+
+/* ตัวเลือกแต่ละรายการ */
+
+.status-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 11px 12px;
+
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+
+  color: #374151;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.status-option:hover {
+  background: #f3f4f6;
+}
+
+.status-option.selected {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* จุดสีแสดงสถานะ */
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+
+.status-dot.active {
+  background: #16a34a;
+}
+
+.status-dot.inactive {
+  background: #9ca3af;
+}
+
+/* เครื่องหมายถูก */
+
+
+
+/* รองรับการใช้คีย์บอร์ด */
+
+.status-trigger:focus-visible,
+.status-option:focus-visible {
+  outline: 2px solid #b91c1c;
+  outline-offset: 2px;
+}
+
+/* รองรับหน้าจอมือถือ */
+
+@media (max-width: 640px) {
+  .status-dropdown {
+    width: 100%;
+  }
+}
+
+/* ลดการเคลื่อนไหวตามการตั้งค่าผู้ใช้ */
+
+@media (prefers-reduced-motion: reduce) {
+  .status-trigger,
+  .status-arrow,
+  .status-menu,
+  .status-option {
+    transition: none;
+  }
+}
