@@ -53,14 +53,15 @@
       <label for="search">ค้นหา</label>
 
       <div class="search-row">
-        <input
-          id="search"
-          name="search"
-          type="search"
-          placeholder="รหัส / ชื่อที่แสดง"
-          [(ngModel)]="searchText"
-          (ngModelChange)="onSearchChange($event)"
-        />
+          <app-shared-input
+            inputId="search"
+            name="search"
+            type="search"
+            placeholder="รหัส / ชื่อที่แสดง"
+            ariaLabel="ค้นหารหัสหรือชื่อยี่ห้อรถ"
+            [value]="searchText()"
+            (valueChange)="onSearchChange($event)"
+          />
 
                 <!-- ตัวกรองสถานะ -->
 <div
@@ -175,209 +176,80 @@
     } @else {
 
       <!-- ตารางข้อมูล -->
-      <div
-        class="table-wrapper"
-        role="region"
-        aria-label="ตารางยี่ห้อรถ"
-        tabindex="0"
+      <app-shared-data-table
+        [columns]="tableColumns"
+        [rows]="paginatedItems()"
+        [rowTrackBy]="trackMasterItem"
+        ariaLabel="ตารางยี่ห้อรถ"
       >
-        <table>
-
-          <!-- Table Header -->
-          <thead>
-            <tr>
-              <th scope="col" class="col-id">
-                ID
-              </th>
-
-              <th scope="col">
-                รหัส
-              </th>
-
-              <th scope="col">
-                ชื่อที่แสดง
-              </th>
-
-              <th scope="col" class="col-status">
-                สถานะ
-              </th>
-
-              <th scope="col" class="col-actions">
-                จัดการ
-              </th>
-            </tr>
-          </thead>
-
-          <!-- Table Body -->
-          <tbody>
-
-            @for (item of paginatedItems(); track item.id) {
-              <tr>
-
-                <!-- ID -->
-                <td class="text-center">
-                  {{ item.id }}
-                </td>
-
-                <!-- Code -->
-                <td>
-                  {{ item.code }}
-                </td>
-
-                <!-- Name -->
-                <td>
-                  {{ item.name }}
-                </td>
-
-                <!-- Status -->
-                <td class="text-center">
-                  <span
-                    class="status-pill"
-                    [class.status-active]="item.active"
-                    [class.status-inactive]="!item.active"
-                  >
-                    {{ item.active ? 'ใช้งาน' : 'ไม่ใช้งาน' }}
-                  </span>
-                </td>
-
-                <!-- Actions -->
-                <td>
-                  <div class="action-group">
-
-                    <!-- แก้ไข -->
-                    <button
-                      type="button"
-                      class="icon-btn edit-btn"
-                      [attr.aria-label]="'แก้ไข ' + item.name"
-                      title="แก้ไข"
-                      (click)="editItem(item)"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 20H4V12L15 1L23 9L12 20Z" />
-                        <path d="M12 4L20 12" />
-                      </svg>
-                    </button>
-
-                    <!-- ลบ -->
-                    <button
-                      type="button"
-                      class="icon-btn delete-btn"
-                      [attr.aria-label]="'ลบ ' + item.name"
-                      title="ลบ"
-                      (click)="openDeleteModal(item)"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 6H21M9 6V3H15V6" />
-                        <path d="M5 6L6 21H18L19 6" />
-                        <path d="M10 10V17M14 10V17" />
-                      </svg>
-                    </button>
-
-                  </div>
-                </td>
-              </tr>
-
-            } @empty {
-              <tr>
-                <td colspan="5" class="empty-cell">
-                  ไม่พบข้อมูล
-                </td>
-              </tr>
-            }
-
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Pagination -->
-      <div class="pagination">
-
-        <!-- จำนวนรายการ ด้านซ้าย -->
-        <div
-          class="pagination-info"
-          role="status"
-        >
-          แสดง {{ startEntry() }}–{{ endEntry() }}
-          จาก {{ totalEntries() }} รายการ
-        </div>
-
-        <!-- ปุ่มเปลี่ยนหน้า ด้านขวา -->
-        <div class="pagination-buttons">
-
-          <!-- หน้าแรก -->
-          <button
-            type="button"
-            aria-label="หน้าแรก"
-            title="หน้าแรก"
-            [disabled]="activePage() === 1"
-            (click)="goToPage(1)"
+        <ng-template appDataTableCell="active" let-item>
+          <span
+            class="status-pill"
+            [class.status-active]="item.active"
+            [class.status-inactive]="!item.active"
           >
-            &lt;&lt;
-          </button>
+            {{ item.active ? 'ใช้งาน' : 'ไม่ใช้งาน' }}
+          </span>
+        </ng-template>
 
-          <!-- หน้าก่อนหน้า -->
-          <button
-            type="button"
-            aria-label="หน้าก่อนหน้า"
-            title="หน้าก่อนหน้า"
-            [disabled]="activePage() === 1"
-            (click)="goToPage(activePage() - 1)"
-          >
-            &lt;
-          </button>
-
-          <!-- เลขหน้า -->
-          @for (page of pageNumbers(); track page) {
+        <ng-template appDataTableCell="actions" let-item>
+          <div class="action-group">
             <button
               type="button"
-              [class.active-page]="page === activePage()"
-              [attr.aria-current]="page === activePage() ? 'page' : null"
-              (click)="goToPage(page)"
+              class="icon-btn edit-btn"
+              [attr.aria-label]="'แก้ไข ' + item.name"
+              title="แก้ไข"
+              (click)="editItem(item)"
             >
-              {{ page }}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20H4V12L15 1L23 9L12 20Z" />
+                <path d="M12 4L20 12" />
+              </svg>
             </button>
-          }
 
-          <!-- หน้าถัดไป -->
-          <button
-            type="button"
-            aria-label="หน้าถัดไป"
-            title="หน้าถัดไป"
-            [disabled]="activePage() === totalPages()"
-            (click)="goToPage(activePage() + 1)"
-          >
-            &gt;
-          </button>
+            <button
+              type="button"
+              class="icon-btn delete-btn"
+              [attr.aria-label]="'ลบ ' + item.name"
+              title="ลบ"
+              (click)="openDeleteModal(item)"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6H21M9 6V3H15V6" />
+                <path d="M5 6L6 21H18L19 6" />
+                <path d="M10 10V17M14 10V17" />
+              </svg>
+            </button>
+          </div>
+        </ng-template>
+      </app-shared-data-table>
 
-          <!-- หน้าสุดท้าย -->
-          <button
-            type="button"
-            aria-label="หน้าสุดท้าย"
-            title="หน้าสุดท้าย"
-            [disabled]="activePage() === totalPages()"
-            (click)="goToPage(totalPages())"
-          >
-            &gt;&gt;
-          </button>
-
-        </div>
-      </div>
+      <!-- Pagination -->
+      <app-shared-pagination
+        [activePage]="activePage()"
+        [totalPages]="totalPages()"
+        [totalEntries]="totalEntries()"
+        [startEntry]="startEntry()"
+        [endEntry]="endEntry()"
+        [pageNumbers]="pageNumbers()"
+        (pageChange)="goToPage($event)"
+      />
 
     }
 
@@ -429,79 +301,37 @@
     }
 
     <!-- รหัสยี่ห้อรถ -->
-    <div class="form-group">
-
-      <label for="brand-code">
-        รหัสยี่ห้อรถ
-        <span class="required">*</span>
-      </label>
-
-      <input
-        id="brand-code"
-        name="code"
-        type="text"
-        placeholder="เช่น BR001"
-        maxlength="20"
-        required
-        autofocus
-        [(ngModel)]="code"
-        [class.input-error]="codeError()"
-        [attr.aria-invalid]="!!codeError()"
-        aria-describedby="code-hint"
-        [disabled]="isSaving()"
-      />
-
-      <small id="code-hint">
-        @if (codeError()) {
-          <span
-            class="field-error"
-            role="alert"
-          >
-            {{ codeError() }}
-          </span>
-        } @else {
-          {{ code().length }}/20 ตัวอักษร
-        }
-      </small>
-
-    </div>
+    <app-shared-input
+      class="form-group"
+      inputId="brand-code"
+      name="code"
+      label="รหัสยี่ห้อรถ"
+      placeholder="เช่น BR001"
+      [value]="code()"
+      [required]="true"
+      [maxLength]="20"
+      [disabled]="isSaving()"
+      [autoFocus]="true"
+      [error]="codeError()"
+      [hint]="code().length + '/20 ตัวอักษร'"
+      (valueChange)="code.set($event)"
+    />
 
     <!-- ชื่อยี่ห้อรถ -->
-    <div class="form-group">
-
-      <label for="brand-name">
-        ชื่อยี่ห้อรถ
-        <span class="required">*</span>
-      </label>
-
-      <input
-        id="brand-name"
-        name="name"
-        type="text"
-        placeholder="เช่น Toyota"
-        maxlength="100"
-        required
-        [(ngModel)]="name"
-        [class.input-error]="nameError()"
-        [attr.aria-invalid]="!!nameError()"
-        aria-describedby="name-hint"
-        [disabled]="isSaving()"
-      />
-
-      <small id="name-hint">
-        @if (nameError()) {
-          <span
-            class="field-error"
-            role="alert"
-          >
-            {{ nameError() }}
-          </span>
-        } @else {
-          {{ name().length }}/100 ตัวอักษร
-        }
-      </small>
-
-    </div>
+    <app-shared-input
+      class="form-group"
+      inputId="brand-name"
+      name="name"
+      label="ชื่อยี่ห้อรถ"
+      placeholder="เช่น Toyota"
+      [value]="name()"
+      [required]="true"
+      [maxLength]="100"
+      [disabled]="isSaving()"
+      [error]="nameError()"
+      [hint]="name().length + '/100 ตัวอักษร'"
+      (valueChange)="name.set($event)"
+    />
 
     <!-- Active -->
     <label class="checkbox-row">

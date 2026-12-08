@@ -14,10 +14,23 @@ import { FormsModule } from "@angular/forms";
 import { HttpErrorResponse } from "@angular/common/http";
 
 import { MasterItemService, MasterItem } from "./services/master-item";
+import {
+  DataTableCell,
+  DataTableColumn,
+  SharedDataTable,
+} from "./shared/components/data-table/data-table";
+import { SharedInput } from "./shared/components/input/input";
+import { SharedPagination } from "./shared/components/pagination/pagination";
 
 @Component({
   selector: "app-root",
-  imports: [FormsModule],
+  imports: [
+    FormsModule,
+    DataTableCell,
+    SharedDataTable,
+    SharedInput,
+    SharedPagination,
+  ],
   templateUrl: "./app.html",
   styleUrl: "./app.css",
 })
@@ -38,6 +51,16 @@ export class App {
   protected items = signal<MasterItem[]>([]);
   protected isLoading = signal(true);
   protected loadError = signal("");
+
+  protected readonly tableColumns: DataTableColumn<MasterItem>[] = [
+    { key: "id", header: "ID", width: "65px", align: "center" },
+    { key: "code", header: "รหัส", width: "20%" },
+    { key: "name", header: "ชื่อที่แสดง" },
+    { key: "active", header: "สถานะ", width: "150px", align: "center" },
+    { key: "actions", header: "จัดการ", width: "140px", align: "center" },
+  ];
+
+  protected readonly trackMasterItem = (item: MasterItem) => item.id;
 
   // =========================
   // ระบบค้นหา
@@ -570,21 +593,9 @@ export class App {
     )
   );
 
-  changePageSize(size: number) {
-    this.pageSize.set(size);
-    this.currentPage.set(1);
-  }
-
   goToPage(page: number) {
     if (page >= 1 && page <= this.totalPages()) {
       this.currentPage.set(page);
     }
-  }
-
-  scrollToTop() {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
   }
 }

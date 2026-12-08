@@ -1,0 +1,51 @@
+<div
+  class="table-wrapper"
+  role="region"
+  [attr.aria-label]="ariaLabel()"
+  tabindex="0"
+>
+  <table [style.min-width]="minWidth()">
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th
+            scope="col"
+            [style.width]="column.width ?? null"
+            [class.text-center]="column.align === 'center'"
+            [class.text-right]="column.align === 'right'"
+          >
+            {{ column.header }}
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows(); track trackRow(row)) {
+        <tr>
+          @for (column of columns(); track column.key) {
+            <td
+              [class.text-center]="column.align === 'center'"
+              [class.text-right]="column.align === 'right'"
+            >
+              @if (cellTemplate(column.key); as template) {
+                <ng-container
+                  [ngTemplateOutlet]="template"
+                  [ngTemplateOutletContext]="{ $implicit: row, column: column }"
+                />
+              } @else {
+                {{ displayValue(row, column) }}
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="columns().length" class="empty-cell">
+            {{ emptyMessage() }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

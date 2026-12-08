@@ -1,0 +1,60 @@
+<nav class="pagination" aria-label="การแบ่งหน้ารายการ">
+  <div class="pagination-info" role="status">
+    แสดง {{ startEntry() }}–{{ endEntry() }}
+    จาก {{ totalEntries() }} รายการ
+  </div>
+
+  <div class="pagination-buttons">
+    <button
+      type="button"
+      aria-label="หน้าแรก"
+      title="หน้าแรก"
+      [disabled]="activePage() === 1"
+      (click)="requestPage(1)"
+    >
+      &lt;&lt;
+    </button>
+
+    <button
+      type="button"
+      aria-label="หน้าก่อนหน้า"
+      title="หน้าก่อนหน้า"
+      [disabled]="activePage() === 1"
+      (click)="requestPage(activePage() - 1)"
+    >
+      &lt;
+    </button>
+
+    @for (page of pageNumbers(); track page) {
+      <button
+        type="button"
+        [class.active-page]="page === activePage()"
+        [attr.aria-current]="page === activePage() ? 'page' : null"
+        [attr.aria-label]="'หน้า ' + page"
+        (click)="requestPage(page)"
+      >
+        {{ page }}
+      </button>
+    }
+
+    <button
+      type="button"
+      aria-label="หน้าถัดไป"
+      title="หน้าถัดไป"
+      [disabled]="activePage() === totalPages()"
+      (click)="requestPage(activePage() + 1)"
+    >
+      &gt;
+    </button>
+
+    <button
+      type="button"
+      aria-label="หน้าสุดท้าย"
+      title="หน้าสุดท้าย"
+      [disabled]="activePage() === totalPages()"
+      (click)="requestPage(totalPages())"
+    >
+      &gt;&gt;
+    </button>
+  </div>
+</nav>

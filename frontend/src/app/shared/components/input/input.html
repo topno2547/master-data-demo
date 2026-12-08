@@ -1,0 +1,35 @@
+@if (label()) {
+  <label [for]="inputId()">
+    {{ label() }}
+    @if (required()) {
+      <span class="required" aria-hidden="true">*</span>
+    }
+  </label>
+}
+
+<input
+  [id]="inputId()"
+  [name]="name()"
+  [type]="type()"
+  [value]="value()"
+  [placeholder]="placeholder()"
+  [disabled]="disabled()"
+  [required]="required()"
+  [attr.maxlength]="maxLength()"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-invalid]="error() ? 'true' : null"
+  [attr.autofocus]="autoFocus() ? '' : null"
+  [class.input-error]="!!error()"
+  (input)="onInput($event)"
+/>
+
+@if (error() || hint()) {
+  <small [id]="feedbackId()">
+    @if (error()) {
+      <span class="field-error" role="alert">{{ error() }}</span>
+    } @else {
+      {{ hint() }}
+    }
+  </small>
+}
