@@ -1,31 +1,30 @@
 # Master Data Demo
 
-ระบบจัดการข้อมูลพื้นฐานสำหรับจัดเก็บและดูแลข้อมูลยี่ห้อรถ รองรับการเพิ่ม อ่าน แก้ไข ลบ และค้นหาข้อมูล ผ่านเว็บ Angular และ REST API ที่พัฒนาด้วย Ruby on Rails
+ระบบจัดการข้อมูลพื้นฐาน (Master Data) สำหรับยี่ห้อรถ รองรับการเพิ่ม อ่าน แก้ไข ลบ ค้นหา กรองตามสถานะ และแบ่งหน้า พัฒนาด้วย Angular, Ruby on Rails และ PostgreSQL
 
-โปรเจกต์จัดเตรียม Docker Compose สำหรับเปิด Web, API และ PostgreSQL พร้อมกันด้วยคำสั่งเดียว โดย API จะดำเนินการ Database Migration และ Seed Data ให้อัตโนมัติเมื่อเริ่มทำงาน
+โปรเจกต์ใช้ Docker Compose เพื่อเปิด Web, API และ Database พร้อมกันด้วยคำสั่งเดียว โดย Rails API จะรัน Database Migration และ Seed Data อัตโนมัติก่อนเริ่มให้บริการ
 
 ## ความสามารถของระบบ
 
-- แสดงรายการยี่ห้อรถ
-- เพิ่มและแก้ไขข้อมูลยี่ห้อรถ
-- เปิดหรือปิดสถานะการใช้งาน
-- ค้นหาด้วยรหัสหรือชื่อ
-- ยืนยันก่อนลบข้อมูล
-- ตรวจสอบข้อมูลทั้ง Frontend, Backend และ Database
-- แสดง Loading, Empty State และ API Error แยกจากกัน
-- ป้องกันรหัสซ้ำโดยไม่สนใจตัวพิมพ์เล็ก-ใหญ่และช่องว่างหัวท้าย
+- แสดงรายการยี่ห้อรถครั้งละ 10 รายการ
+- ค้นหาด้วยรหัสหรือชื่อยี่ห้อรถ
+- กรองรายการตามสถานะใช้งานและไม่ใช้งาน
+- เพิ่ม แก้ไข และลบข้อมูล พร้อมหน้าต่างยืนยันก่อนลบ
+- ตรวจสอบข้อมูลที่จำเป็น ความยาว และรหัสซ้ำ
+- แสดง Loading, Empty State, Validation Error และ API Error แยกกัน
+- แจ้งผลการทำงานด้วย Toast Notification
+- รองรับหน้าจอขนาดเล็กและการใช้งานด้วยคีย์บอร์ด
 
 ## เทคโนโลยีที่ใช้
 
 | ส่วน | เทคโนโลยี |
-|---|---|
-| Web (ระบบหน้าบ้าน) | Angular 22, TypeScript |
-| API (ระบบหลังบ้าน) | Ruby 3.4.13, Ruby on Rails 8.1 |
-| Database (ฐานข้อมูล) | PostgreSQL 17 |
-| Automated Tests | Minitest, Vitest |
+| --- | --- |
+| Frontend | Angular 22, TypeScript, Signals, Vitest |
+| Backend | Ruby 3.4.13, Ruby on Rails 8.1, Minitest |
+| Database | PostgreSQL 17 |
 | Container | Docker, Docker Compose |
 
-## สถาปัตยกรรมระบบ
+## ภาพรวมสถาปัตยกรรม
 
 ```text
 Browser
@@ -37,22 +36,39 @@ Angular Web :4201
 Rails API :3001
   │
   ▼
-PostgreSQL :5432
+PostgreSQL :5432 (ภายใน Docker)
   │
-  └── เปิดให้โปรแกรมภายนอกเชื่อมต่อผ่าน localhost:5433
+  └── localhost:5433 (สำหรับ DBeaver หรือโปรแกรมภายนอก)
 ```
 
-ภายใน Docker network ตัว Web จะส่งคำขอ `/api` ไปยัง service ชื่อ `api` และ API จะเชื่อมต่อฐานข้อมูลผ่าน service ชื่อ `db`
+Frontend ส่งคำขอ `/api` ผ่าน proxy ไปยัง Rails API ส่วน API เชื่อมต่อ PostgreSQL ด้วย service name `db` ภายใน Docker network
+
+## โครงสร้าง Shared Components
+
+Frontend แยกส่วนแสดงผลที่ใช้ซ้ำออกจาก `App Component` ดังนี้:
+
+```text
+App Component
+├── API, State และ Business Logic
+└── Shared Components
+    ├── Input       # ช่องกรอกข้อมูลกลาง
+    ├── Data Table  # ตารางข้อมูลกลาง
+    └── Pagination  # ระบบแบ่งหน้ากลาง
+```
+
+- `App Component` เป็นผู้เรียก API และควบคุม Signals, การค้นหา, การกรอง และ CRUD
+- Shared Components รับข้อมูลจาก Parent ผ่าน Signal Input
+- Shared Components ส่งเหตุการณ์กลับผ่าน Output
+- Data Table ใช้ Generic Type และ Template Projection เพื่อรองรับ cell ที่กำหนดเอง เช่น สถานะและปุ่มจัดการ
 
 ## สิ่งที่ต้องติดตั้ง
 
 - Git
-- Docker Desktop
-- Docker Compose ซึ่งรวมอยู่ใน Docker Desktop รุ่นปัจจุบัน
+- Docker Desktop ซึ่งมี Docker Compose รวมอยู่แล้ว
 
 ไม่จำเป็นต้องติดตั้ง Ruby, Rails, Node.js หรือ PostgreSQL ลงในเครื่องโดยตรง
 
-## วิธีติดตั้งและเริ่มระบบ
+## เริ่มต้นใช้งาน
 
 ### 1. ดาวน์โหลดโปรเจกต์
 
@@ -61,34 +77,31 @@ git clone https://github.com/topno2547/master-data-demo.git
 cd master-data-demo
 ```
 
-หากดาวน์โหลดโปรเจกต์ไว้แล้ว ให้เปิด Terminal ที่โฟลเดอร์รากของโปรเจกต์
+หากมีโปรเจกต์อยู่แล้ว ให้เปิด Terminal ที่โฟลเดอร์รากของโปรเจกต์
 
 ### 2. สร้างไฟล์ Environment
 
-สร้างไฟล์ชื่อ `.env` ที่โฟลเดอร์ราก แล้วกำหนดรหัสผ่าน PostgreSQL:
+สร้างไฟล์ `.env` ที่โฟลเดอร์ราก:
 
 ```dotenv
 DB_PASSWORD=change_this_password
 ```
 
-ไฟล์ `.env` ถูกกำหนดไว้ใน `.gitignore` และไม่ควร commit ขึ้น Git
+ห้าม commit ไฟล์ `.env` หรือรหัสผ่านจริงขึ้น Git
 
-### 3. เปิดทุก Service
+### 3. เปิดระบบทั้งหมด
 
 ```bash
 docker compose up -d --build
 ```
 
-คำสั่งนี้จะ:
+คำสั่งนี้จะดำเนินการตามลำดับ:
 
-1. สร้างและเปิด PostgreSQL
-2. รอจนฐานข้อมูลมีสถานะ Healthy
-3. เปิด Rails API
-4. รัน Migration และ Seed Data อัตโนมัติ
-5. รอจน API มีสถานะ Healthy
-6. เปิด Angular Web
-
-การ Build ครั้งแรกอาจใช้เวลาหลายนาที เนื่องจากต้องดาวน์โหลด Image และ Dependencies
+1. เปิด PostgreSQL และรอจนฐานข้อมูลพร้อมใช้งาน
+2. เปิด Rails API
+3. รัน `rails db:migrate` และ `rails db:seed` อัตโนมัติ
+4. รอจน API ผ่าน Health Check
+5. เปิด Angular Web
 
 ### 4. ตรวจสอบสถานะ
 
@@ -96,12 +109,12 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Service `db` และ `api` ควรแสดงสถานะ `healthy` ส่วน `web` ควรแสดงสถานะ `Up`
+`db` และ `api` ควรมีสถานะ `healthy` ส่วน `web` ควรมีสถานะ `Up`
 
 ## URL สำหรับใช้งาน
 
 | รายการ | URL |
-|---|---|
+| --- | --- |
 | หน้าเว็บ | [http://localhost:4201](http://localhost:4201) |
 | Master Items API | [http://localhost:3001/api/master_items](http://localhost:3001/api/master_items) |
 | Rails Health Check | [http://localhost:3001/up](http://localhost:3001/up) |
@@ -109,57 +122,67 @@ Service `db` และ `api` ควรแสดงสถานะ `healthy` ส�
 ## REST API
 
 | Method | Endpoint | การทำงาน |
-|---|---|---|
+| --- | --- | --- |
 | `GET` | `/api/master_items` | อ่านรายการทั้งหมด |
 | `GET` | `/api/master_items/:id` | อ่านข้อมูลหนึ่งรายการ |
 | `POST` | `/api/master_items` | เพิ่มข้อมูล |
 | `PATCH` | `/api/master_items/:id` | แก้ไขข้อมูล |
 | `DELETE` | `/api/master_items/:id` | ลบข้อมูล |
 
-ตัวอย่าง Request สำหรับเพิ่มข้อมูล:
+ตัวอย่างข้อมูลสำหรับเพิ่มหรือแก้ไข:
 
 ```json
 {
   "master_item": {
-    "code": "BR001",
-    "name": "Toyota",
+    "code": "BR013",
+    "name": "Example Brand",
     "active": true
   }
 }
 ```
 
-## Database Migration และ Seed Data
+## Migration และ Seed Data
 
-API ใช้ [docker-entrypoint.dev](backend/bin/docker-entrypoint.dev) ดำเนินการก่อนเปิด Rails server:
+ไฟล์ `backend/bin/docker-entrypoint.dev` จะรันคำสั่งต่อไปนี้ทุกครั้งที่ API container เริ่มทำงาน:
 
 ```bash
 bundle exec rails db:migrate
 bundle exec rails db:seed
 ```
 
-Seed Data จะตรวจสอบรหัสแบบ Normalize ด้วย `LOWER(TRIM(code))` ทุกครั้งที่ API เริ่มทำงาน:
+Seed มีข้อมูลยี่ห้อรถเริ่มต้น 12 รายการ และตรวจสอบรหัสแบบไม่สนใจตัวพิมพ์เล็ก-ใหญ่หรือช่องว่างหัวท้าย จึงไม่สร้างข้อมูล Seed ซ้ำและไม่เขียนทับข้อมูลเดิม
 
-- เพิ่มเฉพาะรายการมาตรฐานที่ยังไม่มี
-- ไม่สร้างรหัสซ้ำ
-- ไม่เขียนทับข้อมูลเดิม
-
-ข้อมูล Seed เริ่มต้นประกอบด้วยยี่ห้อรถ 12 รายการ เช่น Toyota, Honda, Nissan, Mazda และ BMW
-
-## การเชื่อมต่อ PostgreSQL ด้วย DBeaver
+## เชื่อมต่อ PostgreSQL ด้วย DBeaver
 
 สร้าง PostgreSQL Connection ด้วยค่าต่อไปนี้:
 
 | ค่า | รายละเอียด |
-|---|---|
+| --- | --- |
 | Host | `localhost` |
 | Port | `5433` |
 | Database | `master_data_development` |
 | Username | `master_data` |
-| Password | ค่า `DB_PASSWORD` จากไฟล์ `.env` |
+| Password | ค่า `DB_PASSWORD` ในไฟล์ `.env` |
 
-หมายเหตุ: Compose ชุดนี้ใช้ PostgreSQL ไม่ใช่ไฟล์ SQLite
+> โปรเจกต์ปัจจุบันใช้ PostgreSQL ไม่ได้ใช้ไฟล์ SQLite
 
 ## การทดสอบ
+
+เปิด services ด้วย `docker compose up -d` ก่อนรันคำสั่งทดสอบ
+
+### Frontend Tests
+
+```bash
+docker compose exec web npm test -- --watch=false
+```
+
+ผลการตรวจล่าสุด: 52 tests ผ่าน ครอบคลุม App, Service, Shared Input, Shared Data Table และ Shared Pagination
+
+### Frontend Production Build
+
+```bash
+docker compose exec web npm run build
+```
 
 ### Backend Tests
 
@@ -168,17 +191,7 @@ docker compose exec api env RAILS_ENV=test bundle exec rails db:prepare
 docker compose exec api env RAILS_ENV=test bundle exec rails test
 ```
 
-### Frontend Tests
-
-```bash
-docker compose exec web npm test -- --watch=false
-```
-
-### Frontend Production Build
-
-```bash
-docker compose exec web npm run build
-```
+ผลการตรวจล่าสุด: 28 tests และ 43 assertions ผ่าน โดยไม่มี failure หรือ error
 
 ### Code Quality และ Security
 
@@ -187,86 +200,74 @@ docker compose exec api bundle exec rubocop
 docker compose exec api bundle exec brakeman --no-pager
 ```
 
-ผลการตรวจล่าสุด:
-
-- Backend: 28 tests ผ่าน
-- Frontend: 26 tests ผ่าน
-- รวม: 54 tests ผ่าน
-- RuboCop: ไม่พบ Offense
-- Brakeman: ไม่พบ Security Warning
-
 ## คำสั่ง Docker ที่ใช้บ่อย
 
-### ดูสถานะ Service
+ดูสถานะ services:
 
 ```bash
 docker compose ps
 ```
 
-### ดู Log ทั้งระบบ
+ดู log ทั้งระบบ:
 
 ```bash
 docker compose logs -f
 ```
 
-ดูเฉพาะ API:
+ดู log เฉพาะ service:
 
 ```bash
-docker compose logs -f api
+docker compose logs --tail 100 api
+docker compose logs --tail 100 web
+docker compose logs --tail 100 db
 ```
 
-### Restart Service
+Rebuild เฉพาะ Frontend:
 
 ```bash
-docker compose restart api
-docker compose restart web
+docker compose up -d --build --no-deps web
 ```
 
-### หยุดและลบ Container
+หยุดและลบ containers โดยเก็บข้อมูล PostgreSQL ไว้:
 
 ```bash
 docker compose down
 ```
 
-ข้อมูล PostgreSQL จะยังอยู่ใน Docker volume
-
-### ลบระบบพร้อมข้อมูลทั้งหมด
+ลบ containers พร้อมข้อมูล PostgreSQL ทั้งหมด:
 
 ```bash
 docker compose down -v
 ```
 
-> คำเตือน: คำสั่งนี้ลบ PostgreSQL volume และข้อมูลทั้งหมดอย่างถาวร ใช้เฉพาะเมื่อต้องการเริ่มฐานข้อมูลใหม่จริง ๆ
-
-## การเก็บรักษาข้อมูล
-
-ข้อมูล PostgreSQL ถูกเก็บใน Named Volume ชื่อ `postgres_data` การสั่ง `docker compose down` ตามปกติจะไม่ลบข้อมูล
-
-ตรวจสอบ Volume:
-
-```bash
-docker volume ls
-```
+> คำเตือน: `docker compose down -v` จะลบ PostgreSQL volume และข้อมูลทั้งหมดอย่างถาวร
 
 ## โครงสร้างโปรเจกต์
 
 ```text
 master-data-demo/
-├── backend/                    # Ruby on Rails API
+├── backend/
 │   ├── app/
+│   │   ├── controllers/api/
+│   │   └── models/
 │   ├── config/
 │   ├── db/
 │   │   ├── migrate/
 │   │   └── seeds.rb
 │   ├── test/
-│   ├── Dockerfile.dev
-│   └── bin/docker-entrypoint.dev
-├── frontend/                   # Angular Web
-│   ├── src/
-│   ├── Dockerfile.dev
-│   └── proxy.docker.json
-├── compose.yaml                # Docker Compose configuration
-├── .env                        # Environment variables; ไม่ commit
+│   ├── bin/docker-entrypoint.dev
+│   └── Dockerfile.dev
+├── frontend/
+│   ├── src/app/
+│   │   ├── services/
+│   │   └── shared/components/
+│   │       ├── input/
+│   │       ├── data-table/
+│   │       └── pagination/
+│   ├── proxy.docker.json
+│   └── Dockerfile.dev
+├── compose.yaml
+├── .env                    # ไม่ commit
 └── README.md
 ```
 
@@ -274,29 +275,34 @@ master-data-demo/
 
 ### ขึ้นข้อความ `DB_PASSWORD is required`
 
-ตรวจสอบว่ามีไฟล์ `.env` ที่โฟลเดอร์รากและมีค่า:
+ตรวจสอบว่าไฟล์ `.env` อยู่ที่โฟลเดอร์รากและมีค่า `DB_PASSWORD`
 
-```dotenv
-DB_PASSWORD=your_password
-```
-
-### พอร์ตถูกใช้งานอยู่
-
-Compose ใช้พอร์ตต่อไปนี้:
-
-- Web: `4201`
-- API: `3001`
-- PostgreSQL: `5433`
-
-หยุดโปรแกรมที่ใช้พอร์ตดังกล่าว หรือแก้ Host Port ใน `compose.yaml`
-
-### API หรือ Web เปิดไม่ขึ้น
+### เปิดเว็บไซต์ไม่ได้
 
 ```bash
 docker compose ps
 docker compose logs --tail 100 api
 docker compose logs --tail 100 web
 ```
+
+หาก Docker CLI ใช้งานไม่ได้ ให้ตรวจว่า Docker Desktop เปิดอยู่และเปิด WSL Integration สำหรับ Linux distribution ที่ใช้งาน
+
+### API แจ้งว่า server ทำงานอยู่แล้ว
+
+หาก container เก่าหยุดผิดปกติและพบ stale `server.pid` ให้สร้างเฉพาะ API และ Web containers ใหม่ โดยไม่ลบ database volume:
+
+```bash
+docker compose rm -f api web
+docker compose up -d
+```
+
+### พอร์ตถูกใช้งานอยู่
+
+พอร์ตที่ระบบใช้:
+
+- Web: `4201`
+- API: `3001`
+- PostgreSQL สำหรับโปรแกรมภายนอก: `5433`
 
 ### ต้องการ Build ใหม่โดยไม่ใช้ Cache
 
@@ -305,6 +311,6 @@ docker compose build --no-cache
 docker compose up -d
 ```
 
-## Environment
+## หมายเหตุ
 
 Docker Compose ชุดนี้ออกแบบสำหรับ Local Development และการสาธิตระบบ ไม่ใช่ Production Deployment
